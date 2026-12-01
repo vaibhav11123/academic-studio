@@ -1,11 +1,14 @@
 name: publish-pypi
 on:
+  push:
+    tags:
+      - "v*"
   release:
     types: [published]
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Type publish to upload 0.1.0 to PyPI'
+        description: 'Type publish to upload to PyPI'
         required: true
         type: string
 permissions:
@@ -18,6 +21,7 @@ jobs:
   publish:
     if: github.event_name != 'workflow_dispatch' || github.event.inputs.confirm == 'publish'
     runs-on: ubuntu-latest
+    # Match PyPI Trusted Publisher "Environment name" if you set one (often blank or pypi).
     environment: pypi
     steps:
       - uses: actions/checkout@v4
@@ -27,8 +31,11 @@ jobs:
       - run: pip install -r requirements.txt build
       - run: pip install -e ".[dev]"
       - run: bash packaging/build_dist.sh
-      - name: Publish to PyPI (Trusted Publishing)
+      - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist
           skip-existing: true
+          verbose: true
+          # Uses Trusted Publishing (OIDC) when no password; falls back if secret exists.
+          password: ${{ secrets.PYPI_API_TOKEN }}
