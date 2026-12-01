@@ -1,0 +1,82 @@
+name: publish-mcp-registry
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: write
+env:
+  MCP_PUBLISHER_VERSION: v1.8.1
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build MCPB artifact
+        run: |
+          pip install -r requirements.txt
+          pip install -e .
+          bash packaging/build_mcpb.sh
+          SHA=$(openssl dgst -sha256 dist/AcademicStudio.mcpb | awk '{print $2}')
+          echo "MCPB_SHA=$SHA" >> "$GITHUB_ENV"
+          python3 - <<PY
+          import json, os, pathlib
+          p = pathlib.Path("server.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          for pkg in data.get("packages", []):
+              if pkg.get("registryType") == "mcpb":
+                  pkg["fileSha256"] = os.environ["MCPB_SHA"]
+                  tag = os.environ.get("GITHUB_REF_NAME") or "v0.1.0"
+                  pkg["identifier"] = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{tag}/AcademicStudio.mcpb"
+          # Drop PyPI entry until the package exists on pypi.org (ownership check fails otherwise).
+          import urllib.request
+          try:
+              urllib.request.urlopen("https://pypi.org/pypi/academic-studio/json", timeout=10)
+              keep_pypi = True
+          except Exception:
+              keep_pypi = False
+          if not keep_pypi:
+              data["packages"] = [p for p in data["packages"] if p.get("registryType") != "pypi"]
+          p.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+          print(p.read_text(encoding="utf-8"))
+          PY
+      - name: Create / update GitHub Release with MCPB
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/AcademicStudio.mcpb --clobber
+          else
+            gh release create "$TAG" dist/AcademicStudio.mcpb \
+              --title "Academic Studio ${TAG}" \
+              --notes "MCP Bundle + public preview for ${TAG}."
+          fi
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3.8.1
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+      - name: Authenticate to MCP Registry (GitHub OIDC)
+        run: ./mcp-publisher login github-oidc
+      - name: Validate server.json
+        run: ./mcp-publisher validate
+      - name: Publish to MCP Registry
+        run: ./mcp-publisher publish

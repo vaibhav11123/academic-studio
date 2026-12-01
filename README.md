@@ -31,6 +31,8 @@ Academic Studio keeps the loop short and honest:
 
 Nothing is sent without your approval. No invented publications, no promised openings.
 
+<!-- mcp-name: io.github.vaibhav11123/academic-studio -->
+
 ## Quickstart
 
 Python 3.11 or newer.

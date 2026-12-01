@@ -1,6 +1,8 @@
 {
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.vaibhav11123/academic-studio",
-  "description": "Academic Studio MCP \u2014 local research outreach tools (discover, draft, approve; never auto-send).",
+  "title": "Academic Studio",
+  "description": "Local academic discovery, drafting, and approve-before-send outreach via MCP.",
   "repository": {
     "url": "https://github.com/vaibhav11123/academic-studio",
     "source": "github"
@@ -8,20 +10,21 @@
   "version": "0.1.0",
   "packages": [
     {
-      "registry_name": "pypi",
-      "name": "academic-studio",
+      "registryType": "mcpb",
+      "identifier": "https://github.com/vaibhav11123/academic-studio/releases/download/v0.1.0/AcademicStudio.mcpb",
+      "fileSha256": "18ef96df71c126fa33694ba60b8868035571d0b31b1abfab6bd75598b15cd21e",
+      "transport": {
+        "type": "stdio"
+      }
+    },
+    {
+      "registryType": "pypi",
+      "identifier": "academic-studio",
       "version": "0.1.0",
-      "package_arguments": [
-        {
-          "type": "positional",
-          "value": "-m"
-        },
-        {
-          "type": "positional",
-          "value": "studio.ai.mcp_server"
-        }
-      ],
-      "runtime": "python"
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeHint": "uvx"
     }
   ]
 }
