@@ -11,10 +11,10 @@ Workflow: `.github/workflows/publish-pypi.yml`
 | Step | State |
 | --- | --- |
 | Wheel/sdist build on `v*` tags | Implemented — attaches to GitHub Release |
-| Pending Trusted Publisher on PyPI | **Registered** for `academic-studio` → `vaibhav11123/academic-studio` / `publish-pypi.yml` / Environment `(Any)` |
-| GitHub Environment `pypi` | Owner must create (Settings → Environments) — workflow job uses this name |
-| Repo variable `ENABLE_PYPI_PUBLISH=true` | Owner must set before tag/dispatch upload |
-| First upload / project creation | Pending — pending publisher converts to active on first successful publish |
+| Pending Trusted Publisher on PyPI | **Registered** for `academic-studio` → `vaibhav11123/academic-studio` / `publish-pypi.yml` / Environment `(Any)` or `pypi` |
+| GitHub Environment `pypi` | **Exists** — publish job uses `environment: pypi` |
+| Repo variable `ENABLE_PYPI_PUBLISH=true` | Owner sets for tag/release auto-upload; `workflow_dispatch` with confirm=`publish` also uploads |
+| First upload / project creation | Pending — 2026-12-01 dispatch built OK then failed because `SHA256SUMS.txt` was in the publish artifact (`InvalidDistribution`). Fixed by keeping checksums in a separate artifact. Re-run **Actions → publish-pypi → confirm=`publish`**. |
 
 You do **not** need a PyPI Organization. Pending publishers live under [Account → Publishing](https://pypi.org/manage/account/publishing/), not Organizations.
 
