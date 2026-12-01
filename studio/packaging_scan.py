@@ -180,8 +180,12 @@ def _forbidden_path(rel: str, name: str) -> str | None:
         k in low for k in ("embed", "vector", "faiss", "hnsw")
     ):
         return f"{rel} (forbidden embedding / vector index)"
-    if name_low.endswith((".asdb", ".aspkg")) and "sample" not in name_low and "fixture" not in low:
-        return f"{rel} (forbidden catalog package)"
+    # .asdb / .aspkg are intentional outputs of package_protected — ban only when
+    # they appear under source trees that must stay catalog-free.
+    if name_low.endswith((".asdb", ".aspkg")) and any(
+        p in low for p in ("studio/tests/", "public-site/", "docs/", "integrations/")
+    ):
+        return f"{rel} (forbidden catalog package in source tree)"
     return None
 
 
