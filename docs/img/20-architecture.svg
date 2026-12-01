@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 668" width="1200" height="668" role="img" aria-labelledby="t d">
+  <title id="t">Academic Studio architecture</title>
+  <desc id="d">Three front doors (browser app, astudio CLI, MCP server) share one local core: search, matching, evidence-bound drafting, campaign planner and background jobs. The core reads and writes a local SQLite workspace and secrets store. Optional outside connections: public research APIs, your own AI provider, and your mailbox.</desc>
+  <style>
+    text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#14201c}
+    .h{font-size:13px;font-weight:700;letter-spacing:.08em;fill:#1f6b4a}
+    .b{font-size:20px;font-weight:700}
+    .s{font-size:14px;fill:#3d4f48}
+    .m{font-size:12.5px;font-family:ui-monospace,Menlo,Consolas,monospace;fill:#2a3a34}
+    .box{fill:#fff;stroke:#c9d8cf;stroke-width:1.5}
+    .core{fill:#e8efe9;stroke:#1f6b4a;stroke-width:2}
+    .opt{fill:#fff;stroke:#c9d8cf;stroke-width:1.5;stroke-dasharray:6 5}
+    .a{stroke:#1f6b4a;stroke-width:2;fill:none;marker-end:url(#ar)}
+    .ad{stroke:#8aa497;stroke-width:2;fill:none;stroke-dasharray:6 5;marker-end:url(#ar2)}
+  </style>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6b4a"/></marker>
+    <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8aa497"/></marker>
+  </defs>
+  <rect width="1200" height="668" fill="#f3f7f4"/>
+
+  <text class="h" x="40" y="44">FRONT DOORS</text>
+  <rect class="box" x="40" y="58" width="340" height="96" rx="10"/>
+  <text class="b" x="60" y="92">Browser app</text>
+  <text class="s" x="60" y="116">Seven-step flow on localhost:8765</text>
+  <text class="m" x="60" y="140">studio/app.py</text>
+
+  <rect class="box" x="430" y="58" width="340" height="96" rx="10"/>
+  <text class="b" x="450" y="92">astudio CLI</text>
+  <text class="s" x="450" y="116">discover, draft, doctor, connect</text>
+  <text class="m" x="450" y="140">studio/cli/</text>
+
+  <rect class="box" x="820" y="58" width="340" height="96" rx="10"/>
+  <text class="b" x="840" y="92">MCP server</text>
+  <text class="s" x="840" y="116">stdio, or HTTP with a bearer token</text>
+  <text class="m" x="840" y="140">studio/ai/mcp_server.py</text>
+
+  <path class="a" d="M210 154V210"/><path class="a" d="M600 154V210"/><path class="a" d="M990 154V210"/>
+
+  <rect class="core" x="40" y="212" width="1120" height="170" rx="12"/>
+  <text class="h" x="64" y="244">SHARED LOCAL CORE</text>
+  <g>
+    <rect class="box" x="64" y="260" width="196" height="96" rx="8"/>
+    <text class="b" x="80" y="292" style="font-size:17px">Search</text>
+    <text class="s" x="80" y="314">Keyword + semantic</text>
+    <text class="m" x="80" y="336">studio/search/</text>
+    <rect class="box" x="276" y="260" width="196" height="96" rx="8"/>
+    <text class="b" x="292" y="292" style="font-size:17px">Matching</text>
+    <text class="s" x="292" y="314">Ranks against your CV</text>
+    <text class="m" x="292" y="336">studio/matching.py</text>
+    <rect class="box" x="488" y="260" width="236" height="96" rx="8"/>
+    <text class="b" x="504" y="292" style="font-size:17px">Evidence-bound drafts</text>
+    <text class="s" x="504" y="314">Every claim cites a source</text>
+    <text class="m" x="504" y="336">studio/drafting/</text>
+    <rect class="box" x="740" y="260" width="196" height="96" rx="8"/>
+    <text class="b" x="756" y="292" style="font-size:17px">Campaign</text>
+    <text class="s" x="756" y="314">Sends and follow-ups</text>
+    <text class="m" x="756" y="336">studio/planner.py</text>
+    <rect class="box" x="952" y="260" width="184" height="96" rx="8"/>
+    <text class="b" x="968" y="292" style="font-size:17px">Jobs</text>
+    <text class="s" x="968" y="314">Background work</text>
+    <text class="m" x="968" y="336">studio/jobs.py</text>
+  </g>
+
+  <path class="a" d="M300 382V432"/>
+
+  <rect class="box" x="40" y="434" width="520" height="168" rx="12"/>
+  <text class="h" x="64" y="466">ON YOUR MACHINE</text>
+  <text class="b" x="64" y="500">Local workspace</text>
+  <text class="s" x="64" y="524">SQLite database: profile, researchers, drafts, send history</text>
+  <text class="b" x="64" y="556">Secrets store</text>
+  <text class="s" x="64" y="580">Tokens and passwords stay on this device</text>
+
+  <text class="h" x="620" y="632">OPTIONAL: ONLY WHEN YOU CONNECT THEM</text>
+  <rect class="opt" x="620" y="434" width="162" height="168" rx="12"/>
+  <text class="b" x="636" y="468" style="font-size:17px">Public data</text>
+  <text class="s" x="636" y="494">OpenAlex, Crossref,</text><text class="s" x="636" y="514">ORCID</text>
+  <text class="m" x="636" y="560">studio/academic/</text>
+  <rect class="opt" x="800" y="434" width="162" height="168" rx="12"/>
+  <text class="b" x="816" y="468" style="font-size:17px">Your AI</text>
+  <text class="s" x="816" y="494">Groq, OpenRouter,</text><text class="s" x="816" y="514">or local Ollama</text>
+  <text class="m" x="816" y="560">studio/ai/</text>
+  <rect class="opt" x="980" y="434" width="180" height="168" rx="12"/>
+  <text class="b" x="996" y="468" style="font-size:17px">Your mailbox</text>
+  <text class="s" x="996" y="494">Gmail (send-only),</text><text class="s" x="996" y="514">SMTP, or .eml file</text>
+  <text class="m" x="996" y="560">studio/mail/</text>
+
+  <path class="ad" d="M700 382V434" /><path class="ad" d="M880 382V434"/><path class="ad" d="M1070 382V434"/>
+</svg>
