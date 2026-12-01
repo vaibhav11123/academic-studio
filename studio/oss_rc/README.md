@@ -3,12 +3,14 @@
 **Free, open-source academic intelligence** — CLI, local MCP, scrapers, campaign tooling, and a local workstation.  
 **Apache 2.0.** Optional **Global Faculty Intelligence** (paid data package) activates into Studio; that fee is for the catalog, not the software.
 
-Canonical site (when published): https://vaibhav11123.github.io/academic-studio/  
-Privacy: https://vaibhav11123.github.io/academic-studio/privacy.html
+Canonical site: https://vaibhav11123.github.io/academic-studio/  
+Privacy: https://vaibhav11123.github.io/academic-studio/privacy.html  
+MCP Registry: https://registry.modelcontextprotocol.io/?q=academic-studio (`io.github.vaibhav11123/academic-studio`)
 
-## Customer paths (target)
+## Customer paths
 
 ```bash
+# After PyPI upload:
 uvx academic-studio
 # or
 uv tool install academic-studio
@@ -18,7 +20,7 @@ astudio connect cursor
 astudio mcp serve
 ```
 
-PyPI / MCP Registry publication is the P0 distribution goal. Until the package is live, use a git checkout:
+MCP Registry listing is live (mcpb). PyPI upload is the remaining distribution gate (`docs/PYPI_PUBLISH.md`). Until then, use a git checkout:
 
 ```bash
 git clone https://github.com/vaibhav11123/academic-studio.git

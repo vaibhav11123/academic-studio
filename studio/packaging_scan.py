@@ -180,18 +180,33 @@ def _forbidden_path(rel: str, name: str) -> str | None:
         k in low for k in ("embed", "vector", "faiss", "hnsw")
     ):
         return f"{rel} (forbidden embedding / vector index)"
-    # .asdb / .aspkg are intentional outputs of package_protected — ban only when
-    # they appear under source trees that must stay catalog-free.
-    if name_low.endswith((".asdb", ".aspkg")) and any(
-        p in low for p in ("studio/tests/", "public-site/", "docs/", "integrations/")
-    ):
-        return f"{rel} (forbidden catalog package in source tree)"
+    # .asdb / .aspkg are intentional package_protected delivery artifacts.
+    # Ban them only when they show up under catalog-free source paths; never
+    # treat a customer delivery directory (tmp out_dir, release stage) as hostile
+    # just because it contains ResearchCatalog.asdb.
+    if name_low.endswith((".asdb", ".aspkg")):
+        source_slots = (
+            "studio/tests/",
+            "public-site/",
+            "docs/",
+            "integrations/",
+            "faculty-scraper/",
+            ".github/",
+        )
+        if any(p in low for p in source_slots):
+            return f"{rel} (forbidden catalog package in source tree)"
     return None
+
+
+def _is_source_checkout(root: Path) -> bool:
+    """True when scanning the git project tree (not a delivery out_dir)."""
+    return (root / "pyproject.toml").is_file() and (root / "studio").is_dir()
 
 
 def scan_package_dir(root: Path) -> None:
     bad: list[str] = []
     regexes = content_regexes()
+    source_checkout = _is_source_checkout(root.resolve())
     for path in root.rglob("*"):
         if not path.is_file():
             continue
@@ -203,6 +218,11 @@ def scan_package_dir(root: Path) -> None:
         hit = _forbidden_path(rel, name)
         if hit:
             bad.append(hit)
+            continue
+        # Source checkouts must not commit encrypted catalog packages at all
+        # (including repo-root ResearchCatalog.asdb left over from a local pack).
+        if source_checkout and name.lower().endswith((".asdb", ".aspkg")):
+            bad.append(f"{rel} (forbidden catalog package in source checkout)")
             continue
         if path.suffix.lower() in {
             ".asdb",
