@@ -9,7 +9,7 @@ python3.11 -m venv .venv
 .venv/bin/pytest -q
 ```
 
-Nothing is on PyPI yet — install from this checkout.
+PyPI upload is owner-gated until the first Trusted Publishing run ([docs/PYPI_PUBLISH.md](docs/PYPI_PUBLISH.md)). Install from this checkout (or a GitHub Release wheel) until then.
 
 ## Public vs private
 
