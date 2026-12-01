@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+- Operator CLI: `astudio metrics channels` (PyPI + GitHub Release + MCP Registry; no telemetry)
+
 - Public Academic Studio preview: CLI, MCP, scrapers, campaign engine, free software.
 
 ## 0.1.0 (public preview)

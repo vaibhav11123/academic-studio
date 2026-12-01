@@ -94,7 +94,7 @@ The CLI, the web app and the MCP server call one shared core. Profile, researche
 
 ## Docs and contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) · [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+[CONTRIBUTING.md](CONTRIBUTING.md) · [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [docs/METRICS.md](docs/METRICS.md) (`astudio metrics channels`)
 
 ## Licence
 

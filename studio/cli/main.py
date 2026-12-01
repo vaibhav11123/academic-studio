@@ -6,6 +6,7 @@ Usage:
   astudio connect claude
   astudio mcp serve
   astudio doctor --json
+  astudio metrics channels --json
 """
 
 from __future__ import annotations
@@ -50,6 +51,9 @@ app.add_typer(mcp_app, name="mcp")
 
 data_app = typer.Typer(help="Manage academic datasets (BYO / import — no GFI in OSS)")
 app.add_typer(data_app, name="data")
+
+metrics_app = typer.Typer(help="Distribution channel metrics (PyPI + GitHub; no telemetry)")
+app.add_typer(metrics_app, name="metrics")
 
 
 def _json_flag(ctx: typer.Context) -> bool:
@@ -405,6 +409,34 @@ def draft_cmd(
 def doctor_cmd(ctx: typer.Context, json_out: bool = JsonOpt) -> None:
     """Diagnose installation, MCP, and workspace issues."""
     raise typer.Exit(_cmd_doctor(as_json=_want_json(ctx, json_out)))
+
+
+@metrics_app.command("channels")
+def metrics_channels_cmd(
+    ctx: typer.Context,
+    package: str = typer.Option(
+        "academic-studio",
+        "--package",
+        help="PyPI package name",
+    ),
+    github_repo: str = typer.Option(
+        "vaibhav11123/academic-studio",
+        "--github-repo",
+        help="GitHub owner/repo for Release asset counts",
+    ),
+    json_out: bool = JsonOpt,
+) -> None:
+    """Report PyPI + GitHub Release (+ MCP Registry listing) reach. No in-app telemetry."""
+    from studio.cli.metrics_channels import collect_channel_metrics, format_channel_metrics_human
+
+    report = collect_channel_metrics(package=package, github_repo=github_repo)
+    as_json = _want_json(ctx, json_out)
+    emit(
+        report,
+        as_json=as_json,
+        human=None if as_json else format_channel_metrics_human(report),
+    )
+    raise typer.Exit(EXIT_OK if report.get("ok") else EXIT_RUNTIME)
 
 
 @app.command("status")
