@@ -12,6 +12,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: pip install -e ".[dev]"
-      - run: pytest -q studio/tests -k "not prod_qual"
+      # prod_qual + live_audit_automation stay in the private operator monorepo.
+      - run: pytest -q studio/tests -k "not prod_qual and not live_audit_automation"
       - run: python -m studio.packaging_scan .
       - run: astudio doctor --json || python -m studio.cli doctor --json
