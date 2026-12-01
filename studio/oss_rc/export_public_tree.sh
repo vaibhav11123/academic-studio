@@ -9,7 +9,11 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 export ROOT OUT
 
-PYTHONPATH="$ROOT" "$ROOT/.venv/bin/python" <<'PY'
+PY_BIN="${ROOT}/.venv/bin/python"
+if [ ! -x "$PY_BIN" ]; then
+  PY_BIN="$(command -v python3 || command -v python)"
+fi
+PYTHONPATH="$ROOT" "$PY_BIN" <<'PY'
 from __future__ import annotations
 
 import json
@@ -390,6 +394,6 @@ print(f"Public tree ready at {out}")
 PY
 
 cd "$ROOT"
-PYTHONPATH="$ROOT" .venv/bin/python -m studio.packaging_scan "$OUT"
+PYTHONPATH="$ROOT" "$PY_BIN" -m studio.packaging_scan "$OUT"
 echo "OK: $OUT"
 echo "Next: create empty public repo vaibhav11123/academic-studio and push this orphan tree."

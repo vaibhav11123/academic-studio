@@ -1,0 +1,3 @@
+macOS: 13 Ventura or later (Apple Silicon arm64). Signed and notarized when credentials are present.
+Windows: Windows 10 21H2 or later (x64). Signed; SmartScreen may warn until reputation exists.
+Upgrade keeps ~/.academic-outreach-studio/studio.sqlite. Uninstall leaves data unless delete is ticked.

@@ -1,0 +1,16 @@
+version: 1
+interactions:
+- request:
+    method: GET
+    uri: https://api.crossref.org/works/10.1038/nature14539
+    body: null
+    headers: {}
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      string: '{"status": "ok", "message": {"title": ["Deep learning"], "DOI": "10.1038/nature14539"}}'

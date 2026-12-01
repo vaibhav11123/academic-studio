@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Connect your AI agent — Academic Studio{% endblock %}
+{% block content %}
+<p class="eyebrow">MCP · bring Studio into your AI</p>
+<h1>Academic Studio MCP</h1>
+<p class="lede">Your AI client calls our academic tools. Inference stays in Claude, ChatGPT, Copilot, or another agent you choose. We never hold those subscription tokens. The curated faculty catalog is sold separately — it is not bundled in open source. Foundation: <strong>Core + CLI + MCP</strong> — desktop is one client of the same services.</p>
+
+<div class="sheet ai-hero">
+  <h2>CLI first (P0)</h2>
+  <pre class="mono">astudio doctor
+astudio connect cursor
+astudio discover "scientific ML" --json
+astudio mcp serve</pre>
+  <p class="muted">Fallback if <span class="mono">astudio</span> is not on PATH: <span class="mono">{{ python_cmd or '.venv/bin/python' }} -m studio.cli …</span></p>
+</div>
+
+<div class="sheet ai-hero" id="remote-token">
+  <h2>Remote MCP bearer (Instinct / Muse)</h2>
+  <p>Streamable HTTP needs a bearer token. The token lives only on this machine. Default view shows the last four characters so screenshots stay safe.</p>
+  <p><strong>Token ending:</strong> <span class="mono">…{{ mcp_bearer_last4 or '————' }}</span></p>
+  {% if mcp_public_url %}
+  <p class="muted">Public MCP URL: <span class="mono">{{ mcp_public_url }}</span></p>
+  {% else %}
+  <p class="muted">Set <span class="mono">ASTUDIO_MCP_PUBLIC_URL</span> after you tunnel <span class="mono">astudio mcp serve --http --remote</span>.</p>
+  {% endif %}
+  {% if mcp_token_revealed and mcp_bearer_token %}
+  <p class="flash ok">Full token (copy once into Vault — do not paste into chat):</p>
+  <pre class="mono" id="mcp-full-token">{{ mcp_bearer_token }}</pre>
+  <p class="muted">Navigate away or reload without <span class="mono">?reveal=1</span> to hide it again.</p>
+  {% else %}
+  <form method="post" action="/ai/mcp/reveal-token" class="inline-form">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <button type="submit">Reveal full token once</button>
+  </form>
+  {% endif %}
+  <form method="post" action="/ai/mcp/rotate-token" class="inline-form" style="margin-top:0.75rem">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <button type="submit" class="secondary">Rotate token</button>
+  </form>
+  <pre class="mono">astudio mcp serve --http --remote
+# tunnel that port, then:
+export ASTUDIO_MCP_PUBLIC_URL=https://YOUR_HOST/mcp
+astudio connect instinct --show-token</pre>
+</div>
+
+<div class="sheet ai-hero">
+  <h2>One-click direction (ZFIS)</h2>
+  <p>Prefer <span class="mono">astudio connect …</span>, Claude Desktop Extensions (<span class="mono">.mcpb</span>), or your client’s connector UI when available. Until the bundle is published, add a local stdio server once:</p>
+  <pre class="mono">{
+  "mcpServers": {
+    "academic-studio": {
+      "command": "{{ python_cmd or '.venv/bin/python' }}",
+      "args": ["-m", "studio.ai.mcp_server"]
+    }
+  }
+  }</pre>
+  <p class="muted">Ordinary users should not need JSON forever — Connect Hub will detect supported clients. Terminal setup is a developer fallback only.</p>
+</div>
+
+<div class="sheet">
+  <h2>Tools (v0.1)</h2>
+  <ul class="list">
+    <li><span class="mono">discover_researchers</span> — synthetic demo; optional OpenAlex internet enrich</li>
+    <li><span class="mono">get_professor_brief</span> — short researcher brief</li>
+    <li><span class="mono">assess_research_fit</span> — uncalibrated topic overlap</li>
+    <li><span class="mono">generate_evidence_bound_draft</span> — evidence-grounded letter</li>
+    <li><span class="mono">validate_draft_evidence</span> — hard-fail fabrications</li>
+    <li><span class="mono">create_review_request</span> / <span class="mono">get_review_status</span> — human approval; never auto-send</li>
+    <li><span class="mono">get_dataset_coverage</span> — free vs paid honesty (no GFI in OSS)</li>
+    <li><span class="mono">get_health</span> / <span class="mono">get_capabilities</span></li>
+  </ul>
+</div>
+
+<div class="sheet">
+  <h2>Data paths</h2>
+  <ul class="list">
+    <li><strong>Free:</strong> synthetic demo, your own sheet (BYO via <span class="mono">astudio data import</span>), refresh via public internet APIs (OpenAlex and similar).</li>
+    <li><strong>Paid:</strong> purchase Global Faculty Intelligence → <span class="mono">astudio data ingest-gfi</span> (or Reader activation for signed packages). The catalog never ships in the open-source tree.</li>
+  </ul>
+</div>
+
+<p class="hero-actions">
+  <a class="button" href="/connections">Open Connect Hub</a>
+  <a class="button secondary" href="/ai">BYO AI providers</a>
+</p>
+{% endblock %}

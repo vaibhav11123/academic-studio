@@ -1,0 +1,7 @@
+# Public brand / GitHub owner tokens allowed in READMEs and public-site.
+# One substring per line. Loaded by packaging_scan; never put private secrets here.
+vaibhav11123
+vaibhavsingh
+vaibhavsinghiitd28
+academic-studio
+academic-outreach.studio

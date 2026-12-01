@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Global Faculty Intelligence &amp; Academic Studio{% endblock %}
+{% block main_class %}layout-default{% endblock %}
+{% block content %}
+<section class="hero-dataset" aria-labelledby="offer-title">
+  <p class="eyebrow">Product 01 · Global Faculty Intelligence · December 2026</p>
+  <h1 id="offer-title">{{ dataset.title }}</h1>
+  <p class="lede">International faculty, publications and opportunity signals in a private, licence-watermarked Google Sheets copy — with an offline Excel package available. The licence is included. Dataset release does not wait on Academic Studio AI connections.</p>
+  <div class="coverage-stats" role="group" aria-label="Dataset coverage">
+    <div><strong>{{ coverage_faculty|default('1,015') }}</strong><span>faculty records</span></div>
+    <div><strong>{{ coverage_pubs|default('2,868') }}</strong><span>publications</span></div>
+    <div><strong>4</strong><span>workbook sheets</span></div>
+    <div><strong>$14.99</strong><span>one-time</span></div>
+  </div>
+  <p class="price-line" style="color:#fff">${{ '%.2f'|format(dataset.list_price_usd) }} <span style="font-size:0.95rem;color:#B7CBC6">one-time · licence included</span></p>
+  <div class="hero-actions">
+    <a class="button" href="mailto:{{ support }}?subject=Global%20Faculty%20Intelligence%20order">Get the dataset</a>
+    <a class="button secondary" href="/directory">Browse the faculty library</a>
+  </div>
+</section>
+
+<div class="grid-2 product-grid">
+  <article class="sheet product-card" id="dataset">
+    <p class="eyebrow">What you receive</p>
+    <h2>{{ dataset.title }}</h2>
+    <ul class="include-grid">
+      <li>Private Google Sheets copy (viewer ACL)</li>
+      <li>~{{ coverage_faculty|default('1,015') }} named faculty · evidence-backed rows</li>
+      <li>Optional fingerprinted Excel / CSV / JSON / SQLite</li>
+      <li>Licence watermark · owner-controlled revocation</li>
+      <li>Individual perpetual usage licence</li>
+      <li>Independent of Studio AI / Gmail setup</li>
+    </ul>
+  </article>
+  <article class="sheet product-card secondary-product">
+    <p class="eyebrow">Free · open-source workstation</p>
+    <h2>{{ studio.title }}</h2>
+    <p class="price-line">Free <span class="muted">Apache 2.0 · CLI + MCP + desktop</span></p>
+    <p class="muted">Academic Studio is free software. Optional purchased Global Faculty Intelligence packs activate into Studio — that fee is for the data, not the app.</p>
+    <ul class="include-grid">
+      <li>Discover, scrape, campaign, draft, and track applications</li>
+      <li>CLI + local MCP for agent workflows</li>
+      <li>Personalised AI with your own providers</li>
+      <li>Activate a purchased catalog when you have one</li>
+    </ul>
+    <p class="muted">No mandatory external accounts — Gmail, Outlook, and AI providers are optional. You can work offline with .eml export.</p>
+    <p class="hero-actions" style="margin-top:1rem">
+      <a class="button secondary" href="/dashboard">Open Academic Studio</a>
+      <a class="button secondary" href="/activate">Activate a purchase</a>
+      <a class="button secondary" href="/connections">Set up connections</a>
+    </p>
+  </article>
+</div>
+
+<div class="sheet">
+  <h2>How delivery works</h2>
+  <p>After payment clears, we verify the provider dashboard, issue your licence, and share a <strong>private Google Sheet</strong> (viewer) — usually within <strong>24 hours</strong> on business days. An offline package can ship alongside. Academic Studio uses its own activation path on up to two devices; use <a href="/activate">Activate</a> for offline requests or recovery.</p>
+  <p class="muted">Sheets access controls reduce casual sharing; they are not absolute DRM. Marketplace listings that only host one identical file cannot personalise each buyer — we fulfil after verifying the real payment.</p>
+</div>
+
+<div class="sheet-quiet">
+  <h2>What ships with this build</h2>
+  <ul class="include-grid">
+    <li>Global Faculty Intelligence Dec 2026 master catalog</li>
+    <li>The Academic Studio workspace on your computer (Product 02)</li>
+    <li>Faculty directory, comparison, application tracker and backups</li>
+    <li>Your own files stay on your machine</li>
+  </ul>
+</div>
+
+<div class="grid-2">
+  <div class="sheet">
+    <h2>Refund &amp; support</h2>
+    <p>{{ refund }}</p>
+    <p><a href="mailto:{{ support }}">{{ support }}</a></p>
+  </div>
+  <div class="sheet">
+    <h2>Licensing policy</h2>
+    <p class="muted">Licence duration is perpetual for one individual. The dataset has no device cap; Studio authorises two devices. Unauthorised redistribution, resale and licence sharing are prohibited. Protection is included — never billed as an add-on.</p>
+  </div>
+</div>
+
+<p class="muted" style="margin-top:2rem">Questions before purchase? <a href="mailto:{{ support }}">{{ support }}</a></p>
+{% endblock %}

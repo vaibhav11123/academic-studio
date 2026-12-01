@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}Expand library — Academic Studio{% endblock %}
+{% block main_class %}layout-workspace{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Discover · Expand library</p>
+  <h1>Grow your faculty library</h1>
+  <p class="lede">Faculty directory collection is how Academic Studio expands beyond the bundled catalog — collect a department page into your local graph, then Discover → Prepare → optional <a href="/ai">AI</a> polish → Campaign → Mail use the same people.</p>
+</section>
+
+<ul class="step-rail" aria-label="Discover modes">
+  <li><a href="/directory">Researchers</a></li>
+  <li><a href="/research">Landscape</a></li>
+  <li><a href="/funding">Funding</a></li>
+  <li class="active"><a href="/start">Expand library</a></li>
+</ul>
+
+{% if not profile_ready %}
+<p class="flash notice">Confirm at least one interest and one project on <a href="/profile">your profile</a> to get ranked matches. You can still collect directories and browse.</p>
+{% endif %}
+
+<section class="sheet cta-card primary">
+  <h2>Collect a faculty directory</h2>
+  <p>Pull names (and emails when the page publishes them) from a public university people page into your Studio library on this device.</p>
+  <form method="post" action="/faculty" class="table-toolbar">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <div class="tt-field" style="flex:1">
+      <label for="school">School / department</label>
+      <select id="school" name="school">
+        {% for s in schools %}
+        <option value="{{ s.id }}">{{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="tt-actions"><button type="submit">Collect into Studio</button></div>
+  </form>
+  <p class="fineprint">Runs as a background job with a progress page. When it finishes, open <a href="/directory">Discover</a> to browse the new researchers.</p>
+</section>
+
+<section class="sheet">
+  <h2>Faculty library &amp; purchased catalogs</h2>
+  <p class="muted">Start from the researchers included with Academic Studio (Global Faculty Intelligence when installed), then expand with collection and imports. Unknown stays unknown.</p>
+  <div class="hero-actions">
+    <a class="button" href="/directory">Open faculty library</a>
+    <a class="button secondary" href="/reader">Open purchased catalog</a>
+  </div>
+</section>
+
+<h2 class="section-label">Other ways to add people</h2>
+<div class="grid-2">
+  <div class="sheet">
+    <h3>Paste one official URL</h3>
+    <p class="muted">Any lab or program page — Studio extracts people when the HTML lists them.</p>
+    <form method="post" action="/fetch-url">
+      <input type="hidden" name="page_token" value="{{ page_token }}">
+      <label for="url">Lab or program page</label>
+      <input id="url" name="url" placeholder="https://…">
+      <p class="toolbar"><button type="submit" class="secondary">Fetch page</button></p>
+    </form>
+  </div>
+  <div class="sheet">
+    <h3>Import CSV or Excel</h3>
+    <p class="muted">Import a CSV or Excel list of researchers. Map columns carefully so names and emails land in the right fields.</p>
+    <form method="post" action="/import" enctype="multipart/form-data">
+      <input type="hidden" name="page_token" value="{{ page_token }}">
+      <label for="file">File</label>
+      <input id="file" name="file" type="file" accept=".csv,.xlsx">
+      <p class="toolbar"><button type="submit" class="secondary">Preview mapping</button></p>
+    </form>
+  </div>
+  <div class="sheet">
+    <h3>Add one person</h3>
+    <form method="post" action="/add-person">
+      <input type="hidden" name="page_token" value="{{ page_token }}">
+      <label for="name">Name</label>
+      <input id="name" name="name">
+      <label for="affiliation">University</label>
+      <input id="affiliation" name="affiliation">
+      <label for="email">Email (optional)</label>
+      <input id="email" name="email">
+      <p class="toolbar"><button type="submit" class="secondary">Add</button></p>
+    </form>
+  </div>
+  <div class="sheet">
+    <h3>Live research discovery</h3>
+    <p class="muted">Search publications beyond the included library. OpenAlex emails an activation link — no payment for the free allowance.</p>
+    <p><a class="button secondary" href="/connections#openalex">Activate on Settings</a></p>
+    <details class="plain">
+      <summary>Advanced: paste an existing OpenAlex key</summary>
+      <form method="post" action="/openalex/paste">
+        <input type="hidden" name="page_token" value="{{ page_token }}">
+        <label for="oa_key">API key</label>
+        <input id="oa_key" name="api_key">
+        <p class="toolbar"><button type="submit" class="secondary">Save key</button></p>
+      </form>
+    </details>
+  </div>
+</div>
+
+<div class="sheet" id="pipeline">
+  <h2>Studio pipeline (wired)</h2>
+  <p class="muted">Faculty collectors, LinkedIn scrape, bridge CSVs, and volume SMTP campaign all feed the same Studio library → Campaign → Mail loop.</p>
+  {% if ecosystem and ecosystem.loop %}
+  <p class="chip-row" aria-label="Product loop">
+    {% for step in ecosystem.loop %}
+    <a class="chip" href="{{ step.href }}">{{ step.label }}</a>{% if not loop.last %} → {% endif %}
+    {% endfor %}
+  </p>
+  {% endif %}
+  {% if ecosystem and ecosystem.packages %}
+  <ul class="list">
+    {% for p in ecosystem.packages %}
+    <li>
+      <strong>{{ p.title }}</strong>
+      <span class="mono muted">{{ p.path }}</span>
+      {% if p.present %}<span class="status-badge ok">On disk</span>{% else %}<span class="status-badge bad">Missing</span>{% endif %}
+      <div class="muted">{{ p.role }} · {{ p.feeds }}</div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <h3>Import faculty CSV (Ruby collector output)</h3>
+  {% if faculty_csvs %}
+  <form method="post" action="/pipeline/import-faculty" class="table-toolbar">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <div class="tt-field" style="flex:1">
+      <label for="faculty_csv">File under faculty-scraper/data/</label>
+      <select id="faculty_csv" name="path">
+        {% for c in faculty_csvs %}
+        <option value="{{ c.path }}">{{ c.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="tt-actions"><button type="submit" class="secondary">Import into Studio</button></div>
+  </form>
+  {% else %}
+  <form method="post" action="/pipeline/import-faculty" class="table-toolbar">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <input type="hidden" name="path" value="">
+    <p class="fineprint">No CSVs in <span class="mono">faculty-scraper/data/</span> yet — run a Ruby collector or use Collect above.</p>
+    <div class="tt-actions"><button type="submit" class="secondary" disabled>Import into Studio</button></div>
+  </form>
+  {% endif %}
+
+  <h3>Import bridge / processed lead CSV</h3>
+  {% if bridge_csvs %}
+  <form method="post" action="/pipeline/import-bridge" class="table-toolbar">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <div class="tt-field" style="flex:1">
+      <label for="bridge_csv">Normalized file</label>
+      <select id="bridge_csv" name="path">
+        {% for c in bridge_csvs %}
+        <option value="{{ c.path }}">{{ c.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="tt-actions"><button type="submit" class="secondary">Import into Studio</button></div>
+  </form>
+  {% else %}
+  <form method="post" action="/pipeline/import-bridge" class="table-toolbar">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <input type="hidden" name="path" value="">
+    <p class="fineprint">No bridge/processed CSVs found — drop a normalized file under <span class="mono">scraper_bridge/</span> or <span class="mono">data/processed/</span>.</p>
+    <div class="tt-actions"><button type="submit" class="secondary" disabled>Import into Studio</button></div>
+  </form>
+  {% endif %}
+
+  <h3>LinkedIn scrape (StaffSpy)</h3>
+  {% if linkedin_scrape_enabled %}
+  <p class="flash-warn">Password-based LinkedIn scraping violates LinkedIn’s terms and can ban the account. Enabled only because <span class="mono">STUDIO_ENABLE_LINKEDIN_SCRAPE=1</span> is set.</p>
+  <form method="post" action="/ops/linkedin-creds" class="stack" style="margin-bottom:0.75rem">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <label for="li_email">LinkedIn email</label>
+    <input id="li_email" name="email" type="email" autocomplete="username" required>
+    <label for="li_password">LinkedIn password</label>
+    <input id="li_password" name="password" type="password" autocomplete="current-password" required>
+    <p class="toolbar"><button type="submit" class="secondary">Save LinkedIn credentials</button>
+      {% if linkedin_creds %}<span class="status-badge ok">Saved</span>{% endif %}
+    </p>
+  </form>
+  <form method="post" action="/ops/linkedin-scrape" class="table-toolbar">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <div class="tt-field" style="flex:1">
+      <label for="li_company">Company to scrape</label>
+      <input id="li_company" name="company" placeholder="e.g. Zepto" required>
+    </div>
+    <label class="checkbox-line"><input type="checkbox" name="acknowledge_tos" value="1" required> I understand this may violate LinkedIn’s terms</label>
+    <div class="tt-actions"><button type="submit">Run LinkedIn scrape</button></div>
+  </form>
+  {% else %}
+  <p class="muted">Disabled by default. Password scrape breaks LinkedIn’s terms (account bans / legal exposure). Prefer public faculty directory collection above, or import a CSV you already have. Operators who accept the risk can set <span class="mono">STUDIO_ENABLE_LINKEDIN_SCRAPE=1</span>.</p>
+  {% endif %}
+
+  <p class="hero-actions" style="margin-top:1rem">
+    <a class="button" href="/planner">Campaign planner · volume SMTP</a>
+    <a class="button secondary" href="/mail">Mail / outbox</a>
+  </p>
+</div>
+
+<div class="sheet">
+  <h2>What happens next</h2>
+  <ol class="action-list">
+    <li><a href="/directory"><strong>Discover</strong></a> — find collected researchers in your library.</li>
+    <li><a href="/shortlist"><strong>Opportunities</strong></a> — rebuild shortlist against your profile.</li>
+    <li><a href="/drafts"><strong>Prepare</strong></a> — evidence-grounded letters.</li>
+    <li><a href="/planner"><strong>Campaign</strong></a> — plan sends and follow-ups (never auto-sends).</li>
+  </ol>
+</div>
+
+{% endblock %}

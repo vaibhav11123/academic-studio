@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Job — Academic Studio{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Background job</p>
+  <h1>
+    {% if job.kind == 'faculty' %}Collecting faculty directory
+    {% elif job.kind == 'sheet_import' %}Importing spreadsheet
+    {% elif job.kind == 'match' %}Rebuilding shortlist
+    {% elif job.kind in ['enrich_researcher', 'enrich_catalog', 'refresh_monitors'] %}Updating research evidence
+    {% else %}Job {{ job.id }}{% endif %}
+  </h1>
+  <p class="lede">Status: <strong>{{ job.status }}</strong></p>
+</section>
+
+{% if job.error %}<p class="flash error" role="alert">{{ job.error }}</p>{% endif %}
+
+{% if job.status in ['done', 'failed', 'cancelled', 'interrupted'] %}
+<div class="sheet">
+  <h2>{% if job.status == 'done' %}Finished{% else %}Stopped{% endif %}</h2>
+  {% if job.status == 'done' %}
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" style="width:100%"></div></div>
+  <p class="muted">Progress: 100%</p>
+  {% endif %}
+  {% if job.kind == 'faculty' %}
+  <p class="muted">Faculty directory collection {% if job.status == 'done' %}landed in your local library{% else %}did not complete{% endif %}. Continue:</p>
+  <div class="hero-actions">
+    <a class="button" href="/directory">Open Discover</a>
+    <a class="button secondary" href="/start">Back to Expand library</a>
+    <a class="button secondary" href="/shortlist?view=recommended">Opportunities</a>
+    <a class="button secondary" href="/planner">Campaign</a>
+  </div>
+  {% elif job.kind == 'sheet_import' %}
+  <p class="muted">Spreadsheet import {% if job.status == 'done' %}finished in the background — your workspace stayed responsive{% else %}did not complete{% endif %}.</p>
+  <div class="hero-actions">
+    <a class="button" href="/directory">Open Discover</a>
+    <a class="button secondary" href="/start">Back to Expand library</a>
+    <a class="button secondary" href="/shortlist?view=recommended">Opportunities</a>
+  </div>
+  {% elif job.kind in ['enrich_researcher', 'enrich_catalog', 'refresh_monitors'] %}
+  <p class="muted">Research enrichment {% if job.status == 'done' %}updated local evidence{% else %}stopped{% endif %}.</p>
+  <div class="hero-actions">
+    <a class="button" href="/directory">Discover</a>
+    <a class="button secondary" href="/research">Landscape</a>
+    <a class="button secondary" href="/drafts">Prepare</a>
+  </div>
+  {% elif job.kind == 'match' %}
+  <p class="muted">Shortlist rebuild {% if job.status == 'done' %}is ready{% else %}stopped{% endif %}.</p>
+  <div class="hero-actions">
+    <a class="button" href="/shortlist?view=recommended">Open Opportunities</a>
+    <a class="button secondary" href="/drafts">Prepare</a>
+    <a class="button secondary" href="/planner">Campaign</a>
+  </div>
+  {% else %}
+  <div class="hero-actions">
+    <a class="button" href="/dashboard">Workspace</a>
+    <a class="button secondary" href="/start">Expand library</a>
+    <a class="button secondary" href="/planner">Campaign</a>
+  </div>
+  {% endif %}
+  {% if job.status != 'done' %}
+  <p class="hero-actions" style="margin-top:1rem">
+    <a class="button secondary" href="/start">Try again from Expand library</a>
+  </p>
+  {% endif %}
+</div>
+{% else %}
+<meta http-equiv="refresh" content="2">
+<div class="sheet" role="status" aria-live="polite">
+  <h2>Working…</h2>
+  <p class="muted">This page refreshes automatically. Jobs that take longer than a few seconds show progress here.</p>
+  <div class="progress-track" aria-label="Job progress {{ job.progress }} percent">
+    <div class="progress-fill" style="width: {{ job.progress }}%"></div>
+  </div>
+  <p class="mono">{{ job.progress }}%</p>
+  <form method="post" action="/job/{{ job.id }}/cancel" class="toolbar">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <button type="submit" class="secondary">Cancel</button>
+    <a class="button secondary" href="/start">Back to Expand library</a>
+    <a class="button secondary" href="/dashboard">Workspace</a>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

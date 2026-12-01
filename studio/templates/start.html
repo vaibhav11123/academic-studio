@@ -120,8 +120,8 @@
   </ul>
   {% endif %}
 
-  {% if faculty_csvs %}
   <h3>Import faculty CSV (Ruby collector output)</h3>
+  {% if faculty_csvs %}
   <form method="post" action="/pipeline/import-faculty" class="table-toolbar">
     <input type="hidden" name="page_token" value="{{ page_token }}">
     <div class="tt-field" style="flex:1">
@@ -135,11 +135,16 @@
     <div class="tt-actions"><button type="submit" class="secondary">Import into Studio</button></div>
   </form>
   {% else %}
-  <p class="fineprint">No CSVs in <span class="mono">faculty-scraper/data/</span> yet — run a Ruby collector or use Collect above.</p>
+  <form method="post" action="/pipeline/import-faculty" class="table-toolbar">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <input type="hidden" name="path" value="">
+    <p class="fineprint">No CSVs in <span class="mono">faculty-scraper/data/</span> yet — run a Ruby collector or use Collect above.</p>
+    <div class="tt-actions"><button type="submit" class="secondary" disabled>Import into Studio</button></div>
+  </form>
   {% endif %}
 
-  {% if bridge_csvs %}
   <h3>Import bridge / processed lead CSV</h3>
+  {% if bridge_csvs %}
   <form method="post" action="/pipeline/import-bridge" class="table-toolbar">
     <input type="hidden" name="page_token" value="{{ page_token }}">
     <div class="tt-field" style="flex:1">
@@ -153,7 +158,12 @@
     <div class="tt-actions"><button type="submit" class="secondary">Import into Studio</button></div>
   </form>
   {% else %}
-  <p class="fineprint">No bridge/processed CSVs found — drop a normalized file under <span class="mono">scraper_bridge/</span> or <span class="mono">data/processed/</span>.</p>
+  <form method="post" action="/pipeline/import-bridge" class="table-toolbar">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <input type="hidden" name="path" value="">
+    <p class="fineprint">No bridge/processed CSVs found — drop a normalized file under <span class="mono">scraper_bridge/</span> or <span class="mono">data/processed/</span>.</p>
+    <div class="tt-actions"><button type="submit" class="secondary" disabled>Import into Studio</button></div>
+  </form>
   {% endif %}
 
   <h3>LinkedIn scrape (StaffSpy)</h3>

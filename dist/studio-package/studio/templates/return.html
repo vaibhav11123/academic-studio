@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Deadlines &amp; reminders — Academic Studio{% endblock %}
+{% block content %}
+<p class="eyebrow">Campaign · Deadlines &amp; reminders</p>
+<h1>What needs attention</h1>
+<p class="lede">Deadlines inside 14 days and openings last verified more than 30 days ago. Due follow-ups also appear in the <a href="/planner">Campaign planner</a>; applications live on the <a href="/tracker">Kanban</a>.</p>
+<p class="hero-actions">
+  <a class="button" href="/planner">Open Campaign</a>
+  <a class="button secondary" href="/tracker">Applications</a>
+  <a class="button secondary" href="/drafts">Prepare</a>
+</p>
+
+<div class="sheet">
+  <h2>Deadlines in 14 days</h2>
+  {% if not deadlines %}
+  <p class="muted">Nothing due soon.</p>
+  {% else %}
+  <ul class="list">
+    {% for d in deadlines %}
+    <li><a href="/opportunity/{{ d.id }}">{{ d.name }}</a> — {{ d.deadline|deadline_label }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+
+<div class="sheet">
+  <h2>Worth re-checking</h2>
+  <p class="muted">Openings last verified more than 30 days ago may have changed.</p>
+  {% if not stale %}
+  <p class="muted">Everything has been verified recently.</p>
+  {% else %}
+  <ul class="list">
+    {% for s in stale %}
+    <li><a href="/opportunity/{{ s.id }}">{{ s.name }}</a> — {{ s.checked_at|verified_label }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+
+<div class="sheet">
+  <h2>Reminders</h2>
+  <p>Turn on reminders if you would like deadline and re-check alerts. They are off by default and stay on this computer.</p>
+  <form method="post" action="/return/alerts">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <label><input type="checkbox" name="alerts" value="1" {% if alerts_on %}checked{% endif %}> Enable deadline and re-check reminders</label>
+    <p class="toolbar"><button type="submit" class="secondary">Save</button></p>
+  </form>
+</div>
+
+<div class="sheet">
+  <h2>Profiles</h2>
+  <p>Keep a separate profile for each person you help — for example a sibling or a student you mentor. Mailboxes are not shared across profiles.</p>
+  <ul class="list">
+    {% for p in profiles %}
+    <li>{{ p.label }} {% if p.is_active %}<span class="status-badge ok">Active</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  <form method="post" action="/return/add-profile">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <label for="label">New profile label</label>
+    <input id="label" name="label">
+    <p class="toolbar"><button type="submit" class="secondary">Add profile</button></p>
+  </form>
+</div>
+{% endblock %}

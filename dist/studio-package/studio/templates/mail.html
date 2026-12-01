@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+{% block title %}Connect your email — Academic Studio{% endblock %}
+{% block content %}
+<p class="eyebrow">Mail · end of the product loop</p>
+<h1>Connect your email</h1>
+<p class="lede">Connect Gmail with one click, use an <strong>app password</strong>, or download a <span class="mono">.eml</span> after you approve a letter. Google’s Testing mode still shows an unverified-app warning and expires refresh tokens weekly until the product homepage + privacy policy clear verification. Outlook OAuth stays unverified live — use .eml or an app password. Plan due sends in <a href="/planner">Campaign</a>. Optional <a href="/ai">AI</a> only polishes evidenced sentences before you approve.</p>
+<p class="hero-actions">
+  <a class="button secondary" href="/drafts">Open drafts</a>
+  <a class="button secondary" href="/planner">Campaign planner</a>
+  <a class="button secondary" href="/tracker">Applications</a>
+</p>
+
+{% if mailbox_kind == 'gmail' %}
+<div class="sheet ai-hero">
+  <h2>Gmail account</h2>
+  <p><span class="status-badge ok">Connected</span> {{ gmail.email or 'Gmail' }}</p>
+  {% if gmail.testing_expiry_label %}
+  <p class="{% if gmail.testing_expiry_urgent %}flash err{% else %}muted{% endif %}">
+    <span class="status-badge {% if gmail.testing_expiry_urgent %}warn{% else %}ok{% endif %}">{{ gmail.testing_expiry_label }}</span>
+  </p>
+  {% endif %}
+  <p class="muted">Account permissions: <strong>{{ gmail.permissions }}</strong></p>
+  <ul class="list">
+    {% for f in gmail.features %}
+    <li>{{ f }}</li>
+    {% endfor %}
+  </ul>
+  <p class="muted">Automatic reply detection — {{ gmail.reply_detail }}</p>
+  <form method="post" action="/mail/reply-consent" >
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <label><input type="checkbox" name="consent" value="1" {% if gmail.reply_detection %}checked{% endif %}> Request reply detection later (separate inbox permission)</label>
+    <button type="submit" class="secondary">Save</button>
+  </form>
+  <form method="post" action="/mail/disconnect/gmail">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <button type="submit" class="secondary">Disconnect account</button>
+  </form>
+  <p class="muted">{{ quota_label }}</p>
+</div>
+
+{% elif mailbox_kind == 'outlook' %}
+<div class="sheet ai-hero">
+  <h2>Microsoft Outlook</h2>
+  <p><span class="status-badge ok">Connected</span> {{ outlook.email or 'Outlook' }}</p>
+  <p class="muted">{{ outlook.detail }}</p>
+  <form method="post" action="/mail/disconnect/outlook">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <button type="submit" class="secondary">Disconnect account</button>
+  </form>
+</div>
+
+{% elif mailbox_kind == 'institute' %}
+<div class="sheet ai-hero">
+  <h2>{{ institute.institution or 'Institutional email' }}</h2>
+  <p><span class="status-badge ok">Connected</span> {{ institute.email }}</p>
+  <p class="muted">{{ institute.permissions }} · servers filled in automatically</p>
+  {% if institute.imap_ready %}
+  <p class="muted">IMAP settings stored for future reply detection (not enabled yet).</p>
+  {% endif %}
+  <form method="post" action="/mail/disconnect/institute">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <button type="submit" class="secondary">Disconnect account</button>
+  </form>
+  <p class="muted">{{ quota_label }}</p>
+</div>
+
+{% else %}
+<div class="sheet ai-hero">
+  <h2>Fastest path · Gmail or Outlook app password</h2>
+  <p class="muted">No Google Cloud project. Create an app password in your Google/Microsoft account, then save it here in one step.</p>
+  <form method="post" action="/mail/connect/app-password" class="stack">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <label for="app_pw_provider">Provider</label>
+    <select id="app_pw_provider" name="provider">
+      <option value="gmail">Gmail</option>
+      <option value="outlook">Outlook / Microsoft 365</option>
+    </select>
+    <label for="app_pw_email">Email</label>
+    <input id="app_pw_email" name="email" type="email" value="{{ discover_email or '' }}" placeholder="you@gmail.com" required autocomplete="username">
+    <label for="app_pw_password">App password</label>
+    <input id="app_pw_password" name="password" type="password" required autocomplete="new-password" placeholder="16-character app password">
+    <button type="submit">Connect mailbox</button>
+  </form>
+  <p class="muted">Prefer offline? Approve a letter in <a href="/drafts">Prepare</a> and download a <span class="mono">.eml</span> — zero mail setup.</p>
+</div>
+
+<div class="sheet">
+  <h2>University email</h2>
+  <p class="muted">We’ll detect the campus mail servers from your address.</p>
+  <form method="post" action="/mail/discover">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <label for="email_address">Your university email</label>
+    <input id="email_address" name="email" type="email" value="{{ discover_email or '' }}" placeholder="you@university.edu" autocomplete="username">
+    <button type="submit" class="secondary">Detect campus mail</button>
+  </form>
+</div>
+
+{% if discovery %}
+<div class="sheet">
+  {% if discovery.auth_method == 'password' and discovery.smtp %}
+  <p class="status-badge ok">{{ discovery.detail or 'Institutional mail configuration detected' }}</p>
+  <p class="muted">{{ discovery.institution }} · SMTP {{ discovery.smtp.host }}:{{ discovery.smtp.port }} ({{ discovery.smtp.security|upper }}){% if discovery.imap %} · IMAP {{ discovery.imap.host }}:{{ discovery.imap.port }}{% endif %}</p>
+  {% if not discovery.verified_endpoints %}
+  <p class="disabled-reason">We could not verify the mail server from this network yet (VPN may be required). You can still try connecting.</p>
+  {% endif %}
+  <form method="post" action="/mail/connect/institute">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <input type="hidden" name="email" value="{{ discovery.email }}">
+    <label for="institute_login">Institute login ID</label>
+    <input id="institute_login" name="username" value="{{ suggested_username }}" autocomplete="username">
+    <label for="institute_password">Institute mail password</label>
+    <input id="institute_password" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Connect institute email</button>
+  </form>
+  <p class="muted">Credentials are stored securely on your device, not on our servers.{% if discovery.source_url %} <a href="{{ discovery.source_url }}" rel="noopener" target="_blank">Official client settings</a>{% endif %}</p>
+  <p class="muted">Using Google Workspace or Microsoft 365 on this address instead? Choose a provider below.</p>
+
+  {% elif discovery.auth_method == 'oauth_google' %}
+  <p class="status-badge ok">{{ discovery.detail }}</p>
+  {% if gmail_oauth_ready %}
+  <form method="post" action="/mail/connect/gmail">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <button type="submit">Continue with Google</button>
+  </form>
+  <p class="muted">Send-only permission. Google may show an unverified-app warning until verification; Testing-mode tokens expire after 7 days. Or use an app password / <code>.eml</code>.</p>
+  {% else %}
+  <p><span class="status-badge warn">Recommended: .eml or SMTP app password</span></p>
+  <p class="muted">Approve a letter and download a <code>.eml</code>, or use a Gmail app password under Advanced.</p>
+  {% endif %}
+
+  {% elif discovery.auth_method == 'oauth_microsoft' %}
+  <p class="status-badge ok">{{ discovery.detail }}</p>
+  {% if outlook_oauth_ready %}
+  <form method="post" action="/mail/connect/outlook">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <button type="submit">Continue with Microsoft</button>
+  </form>
+  <p class="muted">We never ask for your email password. You can revoke access at any time.</p>
+  {% else %}
+  <p><span class="status-badge warn">Recommended: .eml or SMTP app password</span></p>
+  <p class="muted">No Microsoft app id is bundled. Approve a letter and download a <code>.eml</code>, or use an Outlook app password under Advanced.</p>
+  {% endif %}
+
+  {% else %}
+  <p class="muted">{{ discovery.detail }}</p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if not discovery or discovery.auth_method == 'password' or discovery.auth_method == 'manual' %}
+<p class="muted">{% if discovery %}Other ways to connect:{% else %}Or jump straight to a known provider:{% endif %}</p>
+<div class="ai-grid">
+  <div class="sheet ai-card">
+    <h2>Gmail</h2>
+    <p class="muted">Personal and university Google accounts</p>
+    {% if gmail_oauth_ready %}
+    <form method="post" action="/mail/connect/gmail">
+      <input type="hidden" name="page_token" value="{{ page_token }}">
+      <button type="submit"{% if discovery %} class="secondary"{% endif %}>Continue with Google</button>
+    </form>
+    <p class="muted">Shipped Desktop client · send-only. Unverified-app warning + weekly token expiry until Google verification. App password and <code>.eml</code> still work.</p>
+    {% else %}
+    <p><span class="status-badge warn">Recommended: .eml or SMTP app password</span></p>
+    <p class="muted">Download a <code>.eml</code>, or use a Gmail app password under Advanced.</p>
+    {% endif %}
+  </div>
+  <div class="sheet ai-card">
+    <h2>Microsoft Outlook</h2>
+    <p class="muted">University and personal Microsoft accounts</p>
+    {% if outlook_oauth_ready %}
+    <form method="post" action="/mail/connect/outlook">
+      <input type="hidden" name="page_token" value="{{ page_token }}">
+      <button type="submit" class="secondary">Continue with Microsoft</button>
+    </form>
+    {% else %}
+    <p><span class="status-badge warn">Recommended: .eml or SMTP app password</span></p>
+    <p class="muted">This build does not ship a Microsoft app id. Download a <code>.eml</code>, or use an Outlook app password under Advanced. Optional: add your own app id under Advanced for one-click send.</p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<form method="post" action="/mail/setup-later" class="toolbar">
+  <input type="hidden" name="page_token" value="{{ page_token }}">
+  <button type="submit" class="secondary">Set up later</button>
+</form>
+{% endif %}
+
+{% if unknown_deliveries %}
+<div class="sheet">
+  <h2>Reconcile unknown deliveries</h2>
+  <p class="muted">These sends left the app before a provider confirmation. Mark the real outcome — Studio will not auto-retry them.</p>
+  <ul class="list">
+    {% for u in unknown_deliveries %}
+    <li>
+      #{{ u.id }} — {{ u.recipient or "unknown recipient" }} — {{ u.subject or "(no subject)" }}
+      <form method="post" action="/mail/reconcile/{{ u.id }}" class="inline-form">
+        <input type="hidden" name="page_token" value="{{ page_token }}">
+        <button type="submit" name="outcome" value="sent">Mark sent</button>
+        <button type="submit" name="outcome" value="failed" class="secondary">Mark failed</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="sheet">
+  <h2>Send an approved letter</h2>
+  <p class="muted">Letters stay in Academic Studio until you approve them. Nothing is ever sent automatically.</p>
+  {% if not drafts %}
+  <p class="muted">No approved letters yet. Approve a letter on its <a href="/drafts">draft page</a> and it will appear here.</p>
+  {% else %}
+  <ul class="list">
+    {% for d in drafts %}
+    <li>
+      {{ d.recipient }} — {{ d.subject }}
+      {% set approved = d.approved_hash and d.approved_hash == d.content_hash %}
+      <form method="post" action="/mail/send/{{ d.id }}" class="inline-form">
+        <input type="hidden" name="page_token" value="{{ page_token }}">
+        <button type="submit" {% if not mailbox_ready or not approved %}disabled{% endif %}>Send</button>
+      </form>
+      {% if not mailbox_ready %}<span class="disabled-reason">No email connected.</span>
+      {% elif not approved %}<span class="disabled-reason">Not approved — approve the exact letter first.</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+
+<p class="toolbar"><a class="button secondary" href="/ai">Connect your AI</a>
+<span class="muted">Optional — polish letters with an AI account you already have.</span></p>
+
+<div class="sheet">
+  <h2>Sending limit</h2>
+  <p class="muted">A gentle cap keeps your outreach respectful and protects your account.</p>
+  <form method="post" action="/mail/daily-limit">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <label for="daily_limit">Emails per rolling 24 hours (default 20)</label>
+    <input id="daily_limit" name="limit" value="{{ daily_limit }}" inputmode="numeric">
+    <p class="toolbar"><button type="submit" class="secondary">Save limit</button></p>
+  </form>
+</div>
+
+<details class="sheet">
+  <summary>Advanced email settings</summary>
+  <p class="muted">Only needed if automatic setup did not work or your institution gave you its own sign-in app. Most people never need this.</p>
+
+  <h3>Google sign-in app (administrators)</h3>
+  <p class="muted">Academic Studio already ships a Desktop client id. Override only if you registered your own Google Cloud app. Client secret stays optional for public Desktop + PKCE — never commit a secret into the product tree.</p>
+  <form method="post" action="/mail/google-client">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <label for="google_client_id">Client ID</label>
+    <input id="google_client_id" name="client_id" value="{{ google_client_id }}" autocomplete="off">
+    <label for="google_client_secret">Client secret (optional for public desktop + PKCE)</label>
+    <input id="google_client_secret" name="client_secret" type="password" autocomplete="new-password">
+    <button type="submit" class="secondary">Save Google client</button>
+  </form>
+  <p class="muted">{{ gmail.verification_note }}</p>
+
+  <h3>Microsoft sign-in app (administrators)</h3>
+  <form method="post" action="/mail/microsoft-client">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <label for="ms_client_id">Application (client) ID</label>
+    <input id="ms_client_id" name="client_id" value="{{ microsoft_client_id }}" autocomplete="off">
+    <button type="submit" class="secondary">Save Microsoft client</button>
+  </form>
+
+  <h3>Manual SMTP (Gmail / Outlook app password)</h3>
+  <p class="muted">Works without building a Google/Microsoft Cloud app. Create an app password in your Google or Microsoft account security settings, then save it here. Prefer a dedicated outreach inbox.</p>
+  <form method="post" action="/mail/connect">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <label for="host">Host</label>
+    <input id="host" name="host" value="{{ smtp.host or '' }}">
+    <label for="port">Port</label>
+    <input id="port" name="port" value="{{ smtp.port or '465' }}">
+    <label for="username">Username</label>
+    <input id="username" name="username" value="{{ smtp.username or '' }}">
+    <label for="password">Password / app password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password">
+    <label for="sender">From address</label>
+    <input id="sender" name="sender" value="{{ smtp.sender or '' }}">
+    <label><input type="checkbox" name="use_ssl" value="1" {% if smtp.use_ssl %}checked{% endif %}> Implicit SSL (port 465)</label>
+    <label><input type="checkbox" name="use_tls" value="1" {% if smtp.use_tls %}checked{% endif %}> STARTTLS</label>
+    <button type="submit" class="secondary">Save SMTP mailbox</button>
+  </form>
+  {% if smtp_connected %}<p class="status-badge ok">Mailbox saved</p>
+  {% else %}<p class="disabled-reason">No SMTP mailbox connected.</p>{% endif %}
+
+  <h3>Gmail sign-in did not return here?</h3>
+  <form method="post" action="/mail/finish/gmail">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <label for="gmail_code">Authorization code from Google</label>
+    <input id="gmail_code" name="code">
+    <label for="gmail_state">State (optional)</label>
+    <input id="gmail_state" name="state">
+    <button type="submit" class="secondary">Exchange code</button>
+  </form>
+</details>
+{% endblock %}

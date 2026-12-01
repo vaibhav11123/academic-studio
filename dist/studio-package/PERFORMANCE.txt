@@ -1,0 +1,7 @@
+Cold start to S1: target <5s
+Library search @ fixture: target <200ms
+Fixture import: target <10s
+Match: target <5s
+Deterministic draft: target <2s
+Navigation: target <300ms
+Idle RSS: target <300MB

@@ -19,7 +19,11 @@ cp requirements.txt "$OUT/"
 if [ -f "$OUT/.env" ]; then echo "Unexpected .env in package"; exit 1; fi
 
 # Package scan must fail on .env / identity leaks
-.venv/bin/python -m studio.packaging_scan "$OUT"
+PY="${ROOT}/.venv/bin/python"
+if [ ! -x "$PY" ]; then
+  PY="$(command -v python3 || command -v python)"
+fi
+PYTHONPATH="$ROOT" "$PY" -m studio.packaging_scan "$OUT"
 
 cat > "$OUT/SUPPORTED_OS.txt" <<EOF
 macOS: 13 Ventura or later (Apple Silicon arm64). Signed and notarized when credentials are present.
@@ -38,6 +42,27 @@ Idle RSS: target <300MB
 EOF
 
 echo "Staged package at $OUT"
+
+OS="$(uname -s)"
+case "$OS" in
+  Darwin|MINGW*|MSYS*|CYGWIN*|Windows_NT)
+    ;;
+  *)
+    cat > "$OUT/INSTALLER_STATUS.txt" <<EOF
+status=host_unsupported
+host_os=$OS
+detail=Native Mac/Windows installer binaries require Darwin or Windows builders.
+staged_source=$OUT
+specs=studio/packaging/build_macos.spec , studio/packaging/build_windows.spec
+do_not=pyinstaller studio/__main__.py
+EOF
+    echo "Host OS '$OS' cannot produce Mac/Windows installers."
+    echo "Staged source package is ready; run this script on macOS or Windows to build."
+    echo "status written to $OUT/INSTALLER_STATUS.txt"
+    # Non-zero so CI/scripts that expect a binary fail closed instead of shipping a fake installer.
+    exit 2
+    ;;
+esac
 
 PYI=".venv/bin/pyinstaller"
 if [ ! -x "$PYI" ]; then
@@ -64,7 +89,6 @@ verify_datas() {
   echo "Verified templates present under $root"
 }
 
-OS="$(uname -s)"
 case "$OS" in
   Darwin)
     echo "Building macOS arm64 onedir via build_macos.spec…"
@@ -90,20 +114,5 @@ case "$OS" in
     fi
     echo "UNSIGNED Windows build under $DIST_PYI — run signtool per SIGNING.md"
     echo "status=windows_unsigned" > "$OUT/INSTALLER_STATUS.txt"
-    ;;
-  *)
-    cat > "$OUT/INSTALLER_STATUS.txt" <<EOF
-status=host_unsupported
-host_os=$OS
-detail=Native Mac/Windows installer binaries require Darwin or Windows builders.
-staged_source=$OUT
-specs=studio/packaging/build_macos.spec , studio/packaging/build_windows.spec
-do_not=pyinstaller studio/__main__.py
-EOF
-    echo "Host OS '$OS' cannot produce Mac/Windows installers."
-    echo "Staged source package is ready; run this script on macOS or Windows to build."
-    echo "status written to $OUT/INSTALLER_STATUS.txt"
-    # Non-zero so CI/scripts that expect a binary fail closed instead of shipping a fake installer.
-    exit 2
     ;;
 esac

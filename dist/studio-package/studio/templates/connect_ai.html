@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}Connect your AI — Academic Studio{% endblock %}
+{% block content %}
+<p class="eyebrow">Product loop · AI</p>
+<h1>Your AI in Academic Studio</h1>
+<p class="lede">AI sits between <a href="/drafts">Prepare</a> and <a href="/planner">Campaign</a> in every workspace loop. Built-in drafts always work offline. Connected AI (Groq, OpenRouter, Ollama, and more) may only rephrase sentences that already cite your confirmed profile or sourced papers — never invent fit. After polish, approve → Campaign → <a href="/mail">Mail</a>.</p>
+<p class="hero-actions">
+  <a class="button" href="/drafts">Rewrite a draft</a>
+  <a class="button secondary" href="/planner">Campaign</a>
+  <a class="button secondary" href="/mail">Mail</a>
+  <a class="button secondary" href="/connections">Settings</a>
+</p>
+
+{% if step_heading %}
+<p class="status-badge ok">{{ step_heading }}</p>
+{% endif %}
+
+{% set groq_cards = cards|selectattr('id', 'equalto', 'groq')|list %}
+{% if groq_cards %}
+{% set groq = groq_cards[0] %}
+<div class="sheet ai-hero">
+  <h2>Connect your free AI</h2>
+  <p class="muted">Powered by your own GroqCloud account</p>
+  <ul class="muted">
+    <li>No credit card required for the free tier</li>
+    <li>No technical configuration</li>
+    <li>Your own inference allowance</li>
+    <li>Credentials stored on your device</li>
+  </ul>
+  {% if groq.status.connected %}
+  <p><span class="status-badge ok">Connected</span> {{ groq.status.account_hint }}</p>
+  <p class="muted">{{ groq.status.detail }}</p>
+  <form method="post" action="/ai/groq/disconnect" class="inline-form">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <button type="submit" class="secondary">Disconnect</button>
+  </form>
+  <form method="post" action="/ai/activate/groq" class="inline-form">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <button type="submit" class="secondary"{% if groq.is_active %} disabled{% endif %}>Use for rewrite</button>
+  </form>
+  {% else %}
+  <p>{{ groq.status.detail }}</p>
+  <form method="post" action="/ai/groq/launch" class="inline-form">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <button type="submit">Open GroqCloud</button>
+  </form>
+  <form method="post" action="/ai/groq/finish" class="stack" style="margin-top:0.75rem">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <label for="groq_api_key_home">Paste the key Groq showed you</label>
+    <input id="groq_api_key_home" name="api_key" type="password" autocomplete="new-password" placeholder="gsk_…">
+    <button type="submit">Save Groq key</button>
+  </form>
+  <p class="muted">One open + one paste. We never read your browser or sign in on your behalf. <a href="/ai/groq">Guided steps</a> if you want them.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="sheet" id="instant-ai">
+  <h2>Connect instant AI</h2>
+  <p class="muted">Connect with OpenRouter OAuth, or paste an API key from your OpenRouter account. Default rewrite route is <span class="mono">openrouter/free</span> so free endpoints fail closed instead of silently billing.</p>
+  {% set free = cards|selectattr('id', 'equalto', 'openrouter')|list %}
+  {% if free %}
+  {% set card = free[0] %}
+  <p>{% if card.status.connected %}<span class="status-badge ok">Connected</span> {{ card.status.account_hint }}{% else %}{{ card.subtitle }}{% endif %}</p>
+  {% if not card.status.connected %}
+  <form method="post" action="/ai/connect/openrouter">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <button type="submit" class="secondary">Connect with OpenRouter sign-in</button>
+  </form>
+  <form method="post" action="/ai/finish/openrouter" class="stack" style="margin-top:0.75rem">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <label for="or_api_key">Or paste an OpenRouter API key</label>
+    <input id="or_api_key" name="api_key" type="password" autocomplete="new-password" placeholder="sk-or-…">
+    <button type="submit" class="secondary">Save OpenRouter key</button>
+  </form>
+  {% else %}
+  <form method="post" action="/ai/disconnect/openrouter" class="inline-form">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <button type="submit" class="secondary">Disconnect</button>
+  </form>
+  <form method="post" action="/ai/activate/openrouter" class="inline-form">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <button type="submit" class="secondary"{% if card.is_active %} disabled{% endif %}>Use for rewrite</button>
+  </form>
+  {% endif %}
+  {% endif %}
+</div>
+
+<h2 class="section-label">Already have an AI subscription?</h2>
+<div class="ai-grid">
+  {% for card in cards if card.id not in ['openrouter', 'groq'] and not card.advanced %}
+  <div class="sheet ai-card">
+    <h3>{{ card.title }}</h3>
+    <p class="muted">{{ card.subtitle }}</p>
+    {% if card.auth_kind == 'unavailable' %}
+    <p><span class="status-badge warn">Optional — continue without this</span></p>
+    <p class="muted">Built-in drafts work offline. Connect Groq or OpenRouter above when you want polish.</p>
+    {% elif card.status.connected %}
+    <p><span class="status-badge ok">Connected</span> {{ card.status.account_hint }}</p>
+    <form method="post" action="/ai/disconnect/{{ card.id }}" class="inline-form">
+      <input type="hidden" name="page_token" value="{{ page_token }}">
+      <button type="submit" class="secondary">Disconnect</button>
+    </form>
+    <form method="post" action="/ai/activate/{{ card.id }}" class="inline-form">
+      <input type="hidden" name="page_token" value="{{ page_token }}">
+      <button type="submit" class="secondary"{% if card.is_active %} disabled{% endif %}>Use for rewrite</button>
+    </form>
+    {% else %}
+    <p class="muted">{{ card.status.detail }}</p>
+    <form method="post" action="/ai/connect/{{ card.id }}">
+      <input type="hidden" name="page_token" value="{{ page_token }}">
+      <button type="submit" class="secondary">{{ card.button_label }}</button>
+    </form>
+    {% endif %}
+    {% if card.status.commercial_note %}
+    <p class="disabled-reason">{{ card.status.commercial_note }}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<form method="post" action="/ai/continue-without" class="toolbar">
+  <input type="hidden" name="page_token" value="{{ page_token }}">
+  <button type="submit" class="secondary">Continue without AI</button>
+</form>
+<p class="muted">Your credentials stay on your device and you can disconnect at any time. AI use is billed to your own account — Academic Studio does not pay for or see your usage.</p>
+
+<details class="sheet">
+  <summary>Advanced settings</summary>
+  <p class="muted">Only needed if you already manage API keys or run a model on your own computer.</p>
+  {% for card in cards if card.advanced %}
+  <div class="stack" style="padding:1rem 0; border-bottom:1px solid var(--line)">
+    <h3>{{ card.title }}</h3>
+    <p class="muted">{{ card.status.detail }}</p>
+    {% if card.id == 'custom' %}
+    <form method="post" action="/ai/finish/custom">
+      <input type="hidden" name="page_token" value="{{ page_token }}">
+      <label for="base_url">Base URL (OpenAI-compatible)</label>
+      <input id="base_url" name="base_url" placeholder="http://127.0.0.1:1234/v1">
+      <label for="custom_key">API key (optional)</label>
+      <input id="custom_key" name="api_key" type="password" autocomplete="new-password">
+      <label for="custom_model">Model id</label>
+      <input id="custom_model" name="model" placeholder="local-model">
+      <button type="submit" class="secondary">Save custom provider</button>
+    </form>
+    {% elif card.id == 'gemini' or card.id == 'claude' or card.id == 'grok' %}
+    <form method="post" action="/ai/finish/{{ card.id }}">
+      <input type="hidden" name="page_token" value="{{ page_token }}">
+      <label for="key-{{ card.id }}">API key</label>
+      <input id="key-{{ card.id }}" name="api_key" type="password" autocomplete="new-password">
+      <button type="submit" class="secondary">Save</button>
+    </form>
+    {% else %}
+    <form method="post" action="/ai/connect/{{ card.id }}">
+      <input type="hidden" name="page_token" value="{{ page_token }}">
+      <button type="submit" class="secondary">{{ card.button_label }}</button>
+    </form>
+    {% endif %}
+    {% if card.status.connected %}
+    <form method="post" action="/ai/disconnect/{{ card.id }}">
+      <input type="hidden" name="page_token" value="{{ page_token }}">
+      <button type="submit" class="secondary">Disconnect {{ card.title }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  <div class="stack" style="padding-top:1rem">
+    <h3>OpenRouter: sign-in did not return here?</h3>
+    <p class="muted">Prefer pasting an API key above. If you started browser OAuth on a remote machine, you can also paste the one-time authorization code here.</p>
+    <form method="post" action="/ai/finish/openrouter">
+      <input type="hidden" name="page_token" value="{{ page_token }}">
+      <label for="or_code">OAuth authorization code</label>
+      <input id="or_code" name="code">
+      <button type="submit" class="secondary">Exchange code</button>
+    </form>
+    <form method="post" action="/ai/connect/openrouter-headless">
+      <input type="hidden" name="page_token" value="{{ page_token }}">
+      <button type="submit" class="secondary">Start headless OpenRouter auth</button>
+    </form>
+  </div>
+</details>
+
+<details class="sheet">
+  <summary>For developers: let an AI client call Academic Studio (experimental)</summary>
+  <p class="muted">Instead of connecting an AI into this app, compatible AI clients can call these tools directly.</p>
+  <p class="mono">search_professors · get_professor_profile · find_research_openings · get_research_papers · get_student_profile · generate_evidence_bound_draft · validate_draft · save_draft</p>
+  <p><a href="/ai/mcp">MCP server notes</a></p>
+</details>
+{% endblock %}

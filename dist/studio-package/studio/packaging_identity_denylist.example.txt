@@ -1,0 +1,11 @@
+# Copy to ONE of these private locations (never commit the filled copy):
+#   ~/.config/academic-studio/packaging_identity_denylist.txt
+#   studio/packaging_identity_denylist.txt   (gitignored)
+# Or set STUDIO_PACKAGING_IDENTITY_DENYLIST=/absolute/path/to/file
+#
+# One regex per line. packaging_scan loads these only when present.
+# Do not put secrets here — only identity strings that must never ship.
+#
+# examples (replace with your own private-operator tokens):
+# your-github-handle
+# your\.operator@example\.com

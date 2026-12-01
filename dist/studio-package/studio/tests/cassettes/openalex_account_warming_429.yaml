@@ -1,0 +1,19 @@
+version: 1
+interactions:
+- request:
+    method: GET
+    uri: https://api.openalex.org/authors
+    body: null
+    headers: {}
+  response:
+    status:
+      code: 429
+      message: ERR
+    headers:
+      Content-Type:
+      - application/json
+      Retry-After:
+      - '30'
+    body:
+      string: '{"error": "rate_limited", "reason": "new_account_pace", "message":
+        "New accounts can spend at most $0.10 every 5 minutes"}'

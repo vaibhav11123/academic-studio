@@ -46,15 +46,6 @@ FORBIDDEN_PATH_SUBSTRINGS = (
     "data/catalog/",
 )
 
-# Public product brand / GitHub owner — allowed in READMEs and public-site.
-_PUBLIC_IDENTITY_ALLOW = (
-    "vaibhav11123",
-    "vaibhavsingh",
-    "vaibhavsinghiitd28",
-    "academic-studio",
-    "academic-outreach\\.studio",
-)
-
 # Actual secret material — not mere documentation of env var names.
 FORBIDDEN_CONTENT_MARKERS = (
     "BEGIN PRIVATE KEY",
@@ -85,6 +76,7 @@ _SKIP_CONTENT_SCAN_NAMES = frozenset(
         "SANITIZE_CHECKLIST.md",
         "packaging_identity_denylist.txt",
         "packaging_identity_denylist.example.txt",
+        "packaging_public_identity_allow.txt",
     }
 )
 
@@ -125,18 +117,33 @@ def _identity_denylist_path() -> Path:
     return Path(__file__).resolve().parent / "packaging_identity_denylist.txt"
 
 
+def _public_identity_allow() -> tuple[str, ...]:
+    """Tokens that may appear in public READMEs / GitHub Pages (optional file)."""
+    path = Path(__file__).resolve().parent / "packaging_public_identity_allow.txt"
+    if not path.is_file():
+        return ()
+    out: list[str] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        raw = line.strip()
+        if not raw or raw.startswith("#"):
+            continue
+        out.append(raw.lower())
+    return tuple(out)
+
+
 def load_identity_regexes() -> tuple[re.Pattern[str], ...]:
     """Load optional private identity patterns (absent in OSS export)."""
     path = _identity_denylist_path()
     if not path.is_file():
         return ()
+    allow = _public_identity_allow()
     out: list[re.Pattern[str]] = []
     for line in path.read_text(encoding="utf-8").splitlines():
         raw = line.strip()
         if not raw or raw.startswith("#"):
             continue
         low = raw.lower()
-        if any(ok in low for ok in _PUBLIC_IDENTITY_ALLOW):
+        if allow and any(ok in low for ok in allow):
             continue
         out.append(re.compile(raw, re.I))
     return tuple(out)
@@ -161,7 +168,7 @@ def _forbidden_path(rel: str, name: str) -> str | None:
         return f"{rel} (forbidden suffix)"
     if name_low.endswith(".xlsx") and "faculty_intelligence" in name_low:
         return f"{rel} (forbidden commercial GFI catalog)"
-    if "/faculty-scraper/data/" in low and name_low.endswith(".csv"):
+    if "faculty-scraper/data/" in low and name_low.endswith(".csv"):
         return f"{rel} (forbidden faculty dump)"
     if name_low.endswith(".pdf") and ("hr" in name_low or "contact" in name_low):
         return f"{rel} (forbidden contact PDF)"

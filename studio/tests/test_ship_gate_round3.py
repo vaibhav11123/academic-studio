@@ -116,6 +116,11 @@ def test_export_public_tree_excludes_internals(tmp_path):
     assert not (out / "studio" / "prod_qual").exists()
     assert not list(out.rglob("ZERO_COST*.md"))
     assert not list(out.rglob("GROQ_PARTNER*.md"))
+    # Full product cut: real live_ops ships; only PII/GFI/keys stay private.
     live = (out / "studio" / "live_ops.py").read_text(encoding="utf-8")
-    assert "not_in_public_build" in live or "not included" in live.lower()
+    assert "not_in_public_build" not in live
+    assert "Public-build stub" not in live
+    assert (out / "outreach" / "campaign.py").is_file()
+    assert (out / "public-site" / "index.html").is_file()
     assert not (out / "studio" / "packaging_identity_denylist.txt").exists()
+    assert not (out / "faculty-scraper" / "data").exists()

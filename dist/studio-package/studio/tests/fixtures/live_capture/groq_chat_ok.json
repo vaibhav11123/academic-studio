@@ -1,0 +1,21 @@
+{
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "x-ratelimit-remaining-tokens": "7200",
+    "x-ratelimit-reset-tokens": "12",
+    "x-ratelimit-remaining-requests": "28",
+    "x-ratelimit-reset-requests": "4"
+  },
+  "body": {
+    "choices": [
+      {
+        "message": {
+          "content": "Polished letter body."
+        }
+      }
+    ]
+  },
+  "url": "https://api.groq.com/openai/v1/chat/completions",
+  "elapsed_ms": 800
+}

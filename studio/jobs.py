@@ -11,6 +11,7 @@ import json
 import secrets
 import threading
 import time
+from pathlib import Path
 from typing import Any, Callable
 
 from studio.db import connect
@@ -19,6 +20,7 @@ JobHandler = Callable[[dict[str, Any], Callable[[int], None]], Any]
 
 _HANDLERS: dict[str, JobHandler] = {}
 _WORKER_STARTED = False
+_WORKER_DB: str | None = None
 _LOCK = threading.Lock()
 LEASE_MS = 30_000
 
@@ -178,16 +180,25 @@ def worker_loop(db_file: str, stop_event: threading.Event) -> None:
 
 
 def ensure_worker(db_file: str) -> None:
-    global _WORKER_STARTED
+    """Start a daemon worker for ``db_file``.
+
+    Pytest gives each test a fresh ``STUDIO_DATA_DIR``; start another worker when
+    the path changes so background jobs are not left forever ``queued``.
+    """
+    global _WORKER_STARTED, _WORKER_DB
     with _LOCK:
-        if _WORKER_STARTED:
+        if _WORKER_STARTED and _WORKER_DB == db_file:
             return
         stop = threading.Event()
         thread = threading.Thread(
-            target=worker_loop, args=(db_file, stop), daemon=True, name="studio-jobs"
+            target=worker_loop,
+            args=(db_file, stop),
+            daemon=True,
+            name=f"studio-jobs-{Path(db_file).name}",
         )
         thread.start()
         _WORKER_STARTED = True
+        _WORKER_DB = db_file
 
 
 def start_worker(db_file: str | None = None) -> None:

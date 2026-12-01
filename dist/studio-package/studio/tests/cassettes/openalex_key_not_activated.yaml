@@ -1,0 +1,16 @@
+version: 1
+interactions:
+- request:
+    method: GET
+    uri: https://api.openalex.org/authors
+    body: null
+    headers: {}
+  response:
+    status:
+      code: 403
+      message: ERR
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      string: '{"error": "key_not_activated", "message": "API key has not been activated"}'

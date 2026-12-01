@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ status_code }} — Academic Studio{% endblock %}
+{% block main_class %}layout-focus{% endblock %}
+{% block journey %}{% endblock %}
+{% block ai_strip %}{% endblock %}
+{% block content %}
+<section class="sheet error-panel" data-status="{{ status_code }}">
+  <p class="eyebrow">Academic Studio</p>
+  <h1>{% if status_code == 404 %}Page not found{% elif status_code == 500 %}Something went wrong{% else %}Error {{ status_code }}{% endif %}</h1>
+  <p class="lede">{% if detail %}{{ detail }}{% elif status_code == 404 %}That link is missing or moved. Your library and drafts on this device are fine.{% else %}The page hit an unexpected error. Nothing was sent.{% endif %}</p>
+  <p class="hero-actions">
+    <a class="button" href="/directory">Back to Discover</a>
+    <a class="button secondary" href="/dashboard">Workspace</a>
+    <a class="button secondary" href="/drafts">Drafts</a>
+  </p>
+</section>
+{% endblock %}

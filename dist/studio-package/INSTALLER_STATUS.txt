@@ -1,0 +1,6 @@
+status=host_unsupported
+host_os=Linux
+detail=Native Mac/Windows installer binaries require Darwin or Windows builders.
+staged_source=/agent/repos/academic-studio/dist/studio-package
+specs=studio/packaging/build_macos.spec , studio/packaging/build_windows.spec
+do_not=pyinstaller studio/__main__.py

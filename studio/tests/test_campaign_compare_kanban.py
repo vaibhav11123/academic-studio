@@ -116,11 +116,11 @@ def test_backup_create_restore(tmp_path, monkeypatch):
     workspace = tmp_path / "ws"
     workspace.mkdir()
     db = workspace / "studio.sqlite"
-    import sqlite3
+    from studio.db import connect, migrate
 
-    c = sqlite3.connect(db)
-    c.execute("CREATE TABLE t(x)")
-    c.execute("INSERT INTO t VALUES (1)")
+    c = connect(db)
+    migrate(c)
+    c.execute("INSERT INTO settings(key, value) VALUES ('backup_probe', '1')")
     c.commit()
     c.close()
     (workspace / "attachments").mkdir()
@@ -130,8 +130,8 @@ def test_backup_create_restore(tmp_path, monkeypatch):
     # wipe and restore
     db.unlink()
     restore_backup(z, workspace)
-    c = sqlite3.connect(workspace / "studio.sqlite")
-    assert c.execute("SELECT x FROM t").fetchone()[0] == 1
+    c = connect(workspace / "studio.sqlite")
+    assert c.execute("SELECT value FROM settings WHERE key='backup_probe'").fetchone()[0] == "1"
     c.close()
     assert (workspace / "attachments" / "note.txt").read_text(encoding="utf-8") == "hello"
 
