@@ -64,3 +64,27 @@ def test_rejects_campaign_ledger_csv(tmp_path: Path):
     )
     with pytest.raises(SystemExit):
         scan_package_dir(tmp_path)
+
+
+def test_allows_delivery_asdb_aspkg_outside_source_tree(tmp_path: Path):
+    """package_protected out_dir must pass scan (regression for CI SystemExit:1)."""
+    (tmp_path / "ResearchCatalog.asdb").write_bytes(b"SQLCIPHER")
+    (tmp_path / "ResearchCatalog.aspkg").write_bytes(b"AESGCM")
+    (tmp_path / "manifest.json").write_text("{}", encoding="utf-8")
+    scan_package_dir(tmp_path)
+
+
+def test_rejects_asdb_under_tests_path(tmp_path: Path):
+    d = tmp_path / "studio" / "tests" / "fixtures"
+    d.mkdir(parents=True)
+    (d / "ResearchCatalog.asdb").write_bytes(b"SQLCIPHER")
+    with pytest.raises(SystemExit):
+        scan_package_dir(tmp_path)
+
+
+def test_rejects_asdb_in_source_checkout(tmp_path: Path):
+    (tmp_path / "pyproject.toml").write_text("[project]\nname='x'\n", encoding="utf-8")
+    (tmp_path / "studio").mkdir()
+    (tmp_path / "ResearchCatalog.asdb").write_bytes(b"SQLCIPHER")
+    with pytest.raises(SystemExit):
+        scan_package_dir(tmp_path)

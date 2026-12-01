@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Install — Academic Studio</title>
-  <meta name="description" content="Free Apache 2.0. Target UX after PyPI: uvx academic-studio.">
+  <meta name="description" content="Free Apache 2.0. Git checkout now; uvx academic-studio after PyPI upload.">
   <link rel="stylesheet" href="../styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,22 +26,24 @@
   <main class="shell">
     <div class="legal-hero">
       <h1>Install</h1>
-      <p class="meta">Free Apache 2.0. Target UX after PyPI: uvx academic-studio.</p>
+      <p class="meta">Free Apache 2.0. Git checkout now; <span class="mono">uvx academic-studio</span> after PyPI upload.</p>
     </div>
     <article class="prose">
 
-      <h2>Target experience (when on PyPI)</h2>
-      <pre class="mono">uvx academic-studio
-uv tool install academic-studio
-astudio doctor --json
-astudio discover "scientific ML" --json</pre>
-      <h2>From git (developer verification)</h2>
+      <h2>From git (current)</h2>
       <pre class="mono">git clone https://github.com/vaibhav11123/academic-studio.git
 cd academic-studio
 python3.11 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/pip install -e .
 astudio doctor --json</pre>
+      <p>Release wheels also attach to <a href="https://github.com/vaibhav11123/academic-studio/releases">GitHub Releases</a>.</p>
+      <h2>After PyPI</h2>
+      <pre class="mono">uvx academic-studio
+uv tool install academic-studio
+astudio doctor --json
+astudio discover "scientific ML" --json</pre>
+      <p>Publish status: <a href="https://github.com/vaibhav11123/academic-studio/blob/main/docs/PYPI_PUBLISH.md">docs/PYPI_PUBLISH.md</a>.</p>
       <p>Next: <a href="../connect/">Connect an AI client</a>.</p>
 
     </article>

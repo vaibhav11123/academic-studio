@@ -9,7 +9,8 @@ A free, open-source workstation for students applying to research internships, m
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-1f6f55.svg)](LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-1f6f55.svg)
 ![Local first](https://img.shields.io/badge/data-stays%20on%20your%20machine-1f6f55.svg)
-![MCP](https://img.shields.io/badge/MCP-ready-1f6f55.svg)
+![MCP](https://img.shields.io/badge/MCP-registry-live-1f6f55.svg)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.vaibhav11123%2Facademic--studio-1f6f55.svg)](https://registry.modelcontextprotocol.io/?q=academic-studio)
 
 ![Academic Studio: an evidence-bound letter, ready to approve](docs/img/18-evidence-draft.png)
 
@@ -35,7 +36,7 @@ Nothing is sent without your approval. No invented publications, no promised ope
 
 ## Quickstart
 
-Python 3.11 or newer.
+Python 3.11 or newer. Prefer a git checkout until the first PyPI upload lands ([docs/PYPI_PUBLISH.md](docs/PYPI_PUBLISH.md)).
 
 ```bash
 git clone https://github.com/vaibhav11123/academic-studio.git
@@ -49,6 +50,8 @@ astudio doctor          # checks your install
 python -m studio        # opens the app at http://127.0.0.1:8765
 ```
 
+After PyPI is live: `uvx academic-studio` or `uv tool install academic-studio`.
+
 A few sample researchers are bundled so you can try the whole flow before adding real data.
 
 ## Screenshots
@@ -61,7 +64,7 @@ A few sample researchers are bundled so you can try the whole flow before adding
 
 ## Use it from your AI assistant (MCP)
 
-Academic Studio ships a local MCP server, so Claude, Cursor, Codex or any MCP client can search, brief and draft through the same core as the app.
+Listed on the [MCP Registry](https://registry.modelcontextprotocol.io/?q=academic-studio) as `io.github.vaibhav11123/academic-studio`. Local stdio is the supported path; Claude Desktop can also load the [`.mcpb` Release asset](https://github.com/vaibhav11123/academic-studio/releases/tag/v0.1.0).
 
 ```bash
 astudio connect cursor      # or: claude, codex, vscode
@@ -87,14 +90,14 @@ The CLI, the web app and the MCP server call one shared core. Profile, researche
 
 ## Current limits
 
-- Not on PyPI yet. Install from a git checkout.
+- PyPI upload is owner-gated (Trusted Publisher pending; see [docs/PYPI_PUBLISH.md](docs/PYPI_PUBLISH.md)). Install from git until the first upload.
 - The bundled practice set is small (3 fictional researchers). Import a CSV or Excel file for more.
 - The letter template is a starting point. Edit it before you approve.
 - Live research enrichment uses public sources and may be sparse for some fields.
 
 ## Docs and contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) · [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+[CONTRIBUTING.md](CONTRIBUTING.md) · [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [docs/LAUNCH_GATES.md](docs/LAUNCH_GATES.md) · [docs/MCP_REGISTRY.md](docs/MCP_REGISTRY.md) · [docs/METRICS.md](docs/METRICS.md) (`astudio metrics channels`)
 
 ## Licence
 
