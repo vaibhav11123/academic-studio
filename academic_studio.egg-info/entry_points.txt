@@ -1,2 +1,0 @@
-[console_scripts]
-astudio = studio.cli.main:app
