@@ -1,61 +1,107 @@
+<div align="center">
+
 # Academic Studio
 
-**Free, open-source academic intelligence** — CLI, local MCP, scrapers, campaign tooling, and a local workstation.  
-**Apache 2.0.** Optional **Global Faculty Intelligence** (paid data package) activates into Studio; that fee is for the catalog, not the software.
+**Find the right professors. Write letters that cite their real work. Send only what you approve.**
 
-Canonical site (when published): https://vaibhav11123.github.io/academic-studio/  
-Privacy: https://vaibhav11123.github.io/academic-studio/privacy.html
+A free, open-source workstation for students applying to research internships, master's and PhD positions abroad. Runs on your own computer. Your CV and your drafts stay with you.
 
-## Customer paths (target)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-1f6f55.svg)](LICENSE)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-1f6f55.svg)
+![Local first](https://img.shields.io/badge/data-stays%20on%20your%20machine-1f6f55.svg)
+![MCP](https://img.shields.io/badge/MCP-ready-1f6f55.svg)
 
-```bash
-uvx academic-studio
-# or
-uv tool install academic-studio
-astudio doctor --json
-astudio discover "scientific ML" --json
-astudio connect cursor
-astudio mcp serve
-```
+![Academic Studio: an evidence-bound letter, ready to approve](docs/img/18-evidence-draft.png)
 
-PyPI / MCP Registry publication is the P0 distribution goal. Until the package is live, use a git checkout:
+<sub>Captured from the running app with a sample student and fictional faculty.</sub>
+
+</div>
+
+## Why
+
+Writing to professors in another country is slow and easy to get wrong. You do not know who is taking students, generic letters get ignored, and a letter that mentions a paper the professor never wrote ends your chance.
+
+Academic Studio keeps the loop short and honest:
+
+1. **Collect** your CV and confirm the facts it found.
+2. **Discover** researchers from your own list, a spreadsheet, or public sources.
+3. **Prepare** a letter where every sentence about the professor cites a source you can see.
+4. **Approve** the exact text. Changing the recipient, subject or body clears the approval.
+5. **Send** from your own email, then track follow-ups.
+
+Nothing is sent without your approval. No invented publications, no promised openings.
+
+## Quickstart
+
+Python 3.11 or newer.
 
 ```bash
 git clone https://github.com/vaibhav11123/academic-studio.git
 cd academic-studio
 python3.11 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/pip install -e .
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+pip install -e .
+
+astudio doctor          # checks your install
+python -m studio        # opens the app at http://127.0.0.1:8765
 ```
 
-## What is free
+A few sample researchers are bundled so you can try the whole flow before adding real data.
 
-- Academic Studio app + `astudio` CLI + local MCP
-- Faculty scrapers / enrichment scripts (bring your own targets)
-- Campaign / outreach engine (approve-before-send; compliance gates)
-- Licence activation tooling for purchased catalogs (no issuer keys in git)
-- Synthetic demos + BYO import + public academic APIs (OpenAlex and similar)
+## Screenshots
 
-## What you buy (optional)
+| Directory | Researcher brief |
+|---|---|
+| ![Directory](docs/img/22-directory.png) | ![Researcher](docs/img/16-researcher.png) |
+| **Evidence-bound letter** | **Spreadsheet import** |
+| ![Letter with evidence](docs/img/18-evidence-draft.png) | ![Import](docs/img/14-import.png) |
 
-- Curated Global Faculty Intelligence catalog (Sheets and/or Studio-ready package)
-- Signed / activated import into free Studio after purchase
+## Use it from your AI assistant (MCP)
 
-## Connect an AI client
+Academic Studio ships a local MCP server, so Claude, Cursor, Codex or any MCP client can search, brief and draft through the same core as the app.
 
 ```bash
-astudio connect claude
-astudio connect cursor
-astudio connect vscode
-astudio connect instinct   # reveal token: --show-token (Vault only — never chat)
-astudio mcp serve          # stdio
-astudio mcp serve --http --remote   # Streamable HTTP for tunnels
+astudio connect cursor      # or: claude, codex, vscode
+astudio mcp serve           # stdio
 ```
 
-## Security
+Tokens are masked in the UI. Show one only when you ask for it, and keep it out of chat.
 
-See [SECURITY.md](SECURITY.md). Do not commit secrets, campaign ledgers, or purchased catalogs into forks.
+## How it fits together
+
+![Architecture](docs/img/20-architecture.svg)
+
+The CLI, the web app and the MCP server call one shared core. Profile, researchers, drafts and the send ledger live in a local SQLite workspace.
+
+## Trust and privacy
+
+- Local first. Your workspace is a folder on your machine, with backup and restore in the app.
+- Approve before send. The approved text is the text that goes out.
+- Gmail access, if you use it, is limited to sending the letters you approve.
+- Privacy: https://vaibhav11123.github.io/academic-studio/privacy.html
+- Terms: https://vaibhav11123.github.io/academic-studio/terms.html
+- Security issues: see [SECURITY.md](SECURITY.md).
+
+## Faculty dataset for students abroad (optional)
+
+The software is free. If you would rather not build your own list, there is an optional curated **Global Faculty Intelligence** catalog of researchers who are open to students, ready to import into Studio.
+
+- Price: **[PRICE]**
+- Get it: **[FORM LINK]**
+- The fee is for the data, not the software. Studio works fully with your own list or the public sources.
+
+## Current limits
+
+- Not on PyPI yet. Install from a git checkout.
+- The bundled practice set is small (3 fictional researchers). Import a CSV or Excel file for more.
+- The letter template is a starting point. Edit it before you approve.
+- Live research enrichment uses public sources and may be sparse for some fields.
+
+## Docs and contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) · [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 ## Licence
 
-Apache 2.0 — see [LICENSE](LICENSE).
+Apache 2.0. See [LICENSE](LICENSE).
