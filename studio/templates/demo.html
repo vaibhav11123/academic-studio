@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Demo — Academic Studio{% endblock %}
+{% block content %}
+<div class="demo-banner" role="note"><strong>Demo data</strong><span>Every card is labelled demo. Synthetic people only. Works offline.</span></div>
+<h1>Demo openings</h1>
+{% if not items %}
+<p class="flash error">No demo openings loaded.</p>
+{% else %}
+<ul class="list-card">
+  {% for item in items %}
+  <li>
+    <div class="card-top">
+      <a class="title" href="/opportunity/{{ item.id }}">{{ item.name }}</a>
+      <span class="status-badge warn">Demo</span>
+    </div>
+    <div class="meta">
+      <span>{{ item.institution or 'Institution unknown' }}</span>
+      <span>{{ item.status|tri_state(kind='applications') }}</span>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

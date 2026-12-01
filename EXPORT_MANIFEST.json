@@ -1,0 +1,15 @@
+{
+  "format": "academic-studio-public-export-v2",
+  "allow_top": [
+    "studio",
+    "outreach",
+    "faculty-scraper",
+    "scraper_bridge",
+    "public-site",
+    "LICENSE",
+    "pyproject.toml",
+    "requirements.txt",
+    "pytest.ini"
+  ],
+  "notes": "Allowlist export; PII/GFI/keys excluded; software is free; GFI commercial separate."
+}

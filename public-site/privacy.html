@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy — Academic Studio</title>
+  <meta name="description" content="Privacy policy for Academic Studio, including Google OAuth / Gmail send usage, local storage, and contact details.">
+  <meta name="theme-color" content="#0f3d2c">
+  <link rel="canonical" href="./privacy.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="shell topbar">
+    <a class="brand" href="./">Academic Studio</a>
+    <nav class="nav" aria-label="Primary">
+      <a href="./">Home</a>
+      <a href="./privacy.html" aria-current="page">Privacy</a>
+      <a href="./terms.html">Terms</a>
+    </nav>
+  </header>
+
+  <main id="main" class="shell">
+    <div class="legal-hero">
+      <h1>Privacy policy</h1>
+      <p class="meta">Effective date: 1 December 2026 · Last updated: 1 December 2026</p>
+    </div>
+
+    <article class="prose">
+      <p>
+        This policy explains how <strong>Academic Studio</strong> (“the app”, “we”) handles information when you use
+        the desktop / local web application and related command-line or MCP tooling. Academic Studio is built to keep
+        your research workspace on your own computer.
+      </p>
+
+      <h2>1. Who we are</h2>
+      <p>
+        Academic Studio is research-outreach software distributed for students preparing faculty contact.
+        Privacy questions: <a href="mailto:vaibhavsinghiitd28@gmail.com">vaibhavsinghiitd28@gmail.com</a>.
+      </p>
+
+      <h2>2. What the app stores on your device</h2>
+      <p>Depending on how you use the product, the app may store locally:</p>
+      <ul>
+        <li>Workspace files you create or import (researcher notes, shortlists, drafts, send history).</li>
+        <li>Application settings and connection metadata (for example which mailbox mode you chose).</li>
+        <li>Optional AI provider credentials you paste or obtain via that provider’s OAuth (for example OpenRouter).</li>
+        <li>Mail credentials or tokens you choose to connect (see Gmail section below).</li>
+      </ul>
+      <p>
+        These records live under a data directory you control on your machine (or a path you configure).
+        We do not operate a cloud sync service that uploads your drafts by default.
+      </p>
+
+      <h2>3. Google / Gmail access</h2>
+      <p>
+        If you use <strong>Connect Gmail</strong>, Academic Studio uses Google OAuth 2.0 (Desktop / installed-app flow
+        with PKCE) so you can send messages from your Google account after you approve a draft in the app.
+      </p>
+      <ul>
+        <li><strong>Scope requested for sending:</strong> <span class="mono">https://www.googleapis.com/auth/gmail.send</span> — permission to send email as you.</li>
+        <li><strong>What we do with it:</strong> send only messages you explicitly approve in Academic Studio.</li>
+        <li><strong>What we do not do:</strong> we do not request full mailbox read access for the default send connection; we do not sell Google user data; we do not use Gmail content for advertising.</li>
+        <li><strong>Where tokens live:</strong> access and refresh tokens are stored on your device in the app’s local secrets store, not in our source repository and not on a public website.</li>
+        <li><strong>Revocation:</strong> disconnect Gmail inside Academic Studio, or revoke access at
+          <a href="https://myaccount.google.com/permissions" rel="noopener noreferrer">Google Account → Third-party access</a>.</li>
+      </ul>
+      <p>
+        Optional reply-detection features, if you enable them later, may require additional Google permissions and will
+        be described in-product before you consent. Until then, the default Gmail connection is send-oriented.
+      </p>
+      <p>
+        Google’s use of information received from Google APIs follows the
+        <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener noreferrer">Google API Services User Data Policy</a>,
+        including the Limited Use requirements.
+      </p>
+
+      <h2>4. Other mail options</h2>
+      <p>
+        You may instead use an email app password / SMTP settings you provide, or download a <span class="mono">.eml</span>
+        file and send it with another client. Credentials you enter for those modes stay on your device unless you
+        choose to export them.
+      </p>
+
+      <h2>5. Public website</h2>
+      <p>
+        This marketing / legal website is separate from your local workspace. It does not receive your Gmail tokens or
+        draft contents. Standard web-server or host logs (for example IP address, user agent, and requested URL) may be
+        collected by the hosting provider for security and reliability.
+      </p>
+
+      <h2>6. Analytics and selling data</h2>
+      <p>
+        Academic Studio does not sell personal information. The local app does not embed third-party advertising SDKs.
+        Optional AI rewrite features send only the text you choose to rewrite to the AI provider you connect; that
+        provider’s own privacy policy applies to those requests.
+      </p>
+
+      <h2>7. Children</h2>
+      <p>
+        The product is intended for university-level students and adults. It is not directed at children under 13
+        (or the equivalent minimum age in your country).
+      </p>
+
+      <h2>8. Retention and deletion</h2>
+      <p>
+        Local workspace data remains until you delete files, clear the app data directory, or use in-app privacy
+        controls (export / delete) where available. OAuth tokens remain until you disconnect or revoke them.
+        Hosting logs for this website follow the host’s retention practices.
+      </p>
+
+      <h2>9. International use</h2>
+      <p>
+        Because processing for the core product happens on your device, your local laws for device storage apply.
+        If you contact support by email, we process that correspondence to respond to you.
+      </p>
+
+      <h2>10. Changes</h2>
+      <p>
+        We may update this policy as the product evolves. The “Last updated” date at the top will change when we do.
+        Material changes to Google data use will be reflected here before new scopes ship.
+      </p>
+
+      <h2>11. Contact</h2>
+      <p>
+        Privacy and security: <a href="mailto:vaibhavsinghiitd28@gmail.com">vaibhavsinghiitd28@gmail.com</a>
+      </p>
+    </article>
+  </main>
+
+  <footer class="shell site-foot">
+    <nav aria-label="Footer">
+      <a href="./">Home</a>
+      <a href="./privacy.html">Privacy</a>
+      <a href="./terms.html">Terms</a>
+      <a href="mailto:vaibhavsinghiitd28@gmail.com">Support</a>
+    </nav>
+    <p>© <span id="y"></span> Academic Studio. Operated by Vaibhav Singh.</p>
+  </footer>
+  <script>
+    document.getElementById("y").textContent = String(new Date().getFullYear());
+  </script>
+</body>
+</html>

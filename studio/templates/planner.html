@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Campaign — Academic Studio{% endblock %}
+{% block main_class %}layout-workspace{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Workspace · Campaign</p>
+  <h1>Campaign planner</h1>
+  <p class="lede">Plan initial outreach and follow-ups for your academic applications. Polish letters with <a href="/ai">AI</a> in Prepare first if you want — then approve and send from <a href="/mail">Mail</a>, or export <span class="mono">.eml</span>. Refreshing this page will never send email.</p>
+</section>
+
+{% if mail_mode in ['preview', 'simulation'] %}
+<div class="info-banner" role="note"><strong>Preview mode</strong><span>Email sending is switched off on this computer. Every action below is a preview — nothing is sent until you connect mail and approve a send.</span></div>
+{% endif %}
+
+<form method="get" action="/planner" class="table-toolbar">
+  <div class="tt-field">
+    <label for="queue">Queue</label>
+    <select id="queue" name="queue">
+      <option value="academic" {% if queue=='academic' %}selected{% endif %}>Academic applications</option>
+      {% if hr_planner_enabled %}<option value="hr" {% if queue=='hr' %}selected{% endif %}>Operator HR list</option>{% endif %}
+    </select>
+  </div>
+  <div class="tt-field">
+    <label for="stage">Stage</label>
+    <select id="stage" name="stage">
+      <option value="INITIAL_SEND" {% if stage=='INITIAL_SEND' %}selected{% endif %}>Initial send</option>
+      <option value="FOLLOW_UP_1" {% if stage=='FOLLOW_UP_1' %}selected{% endif %}>Follow-up 1</option>
+      <option value="FOLLOW_UP_2" {% if stage=='FOLLOW_UP_2' %}selected{% endif %}>Follow-up 2</option>
+    </select>
+  </div>
+  <div class="tt-actions"><button type="submit" class="secondary">Show</button></div>
+</form>
+
+<p>Daily sending allowance remaining (rolling 24 hours): <span class="mono">{{ remaining }}</span> of {{ cap }}</p>
+<p class="fineprint">Refreshing this page never changes your records. Academic queue reads your Studio applications and reminders.</p>
+
+<div class="stat-strip" role="group" aria-label="Campaign counts">
+  <div><strong>{{ due|length }}</strong><span>Due now</span></div>
+  <div><strong>{{ too_early|length }}</strong><span>Too early</span></div>
+  <div><strong>{{ missed|length }}</strong><span>Missed</span></div>
+  <div><strong>{{ (ready_to_arm or [])|length }}</strong><span>Awaiting window</span></div>
+</div>
+
+{% if preview %}
+<div class="sheet">
+  <h2>Preview of the next item</h2>
+  <dl class="kv">
+    <dt>To</dt><dd><span class="mono">{{ preview.recipient }}</span></dd>
+    {% if preview.salutation %}<dt>Salutation</dt><dd>{{ preview.salutation }}</dd>{% endif %}
+    <dt>Subject</dt><dd>{{ preview.subject }}</dt>
+  </dl>
+  <p class="fineprint">This is a preview only. It has not been sent.</p>
+  {% if preview.href %}<p><a class="button" href="{{ preview.href }}">Open in Studio</a></p>{% endif %}
+</div>
+{% endif %}
+
+{% macro section(title, rows, hint) %}
+<div class="sheet">
+  <h2>{{ title }} ({{ rows|length }})</h2>
+  <p class="muted">{{ hint }}</p>
+  {% if not rows %}
+  <p class="muted">Nothing here.</p>
+  {% else %}
+  <ul class="list">
+    {% for r in rows[:30] %}
+    <li>
+      {% if r.href %}<a href="{{ r.href }}"><strong>{{ r.name or r.recipient or '—' }}</strong></a>
+      {% else %}<strong>{{ r.name or r.recipient or '—' }}</strong>{% endif %}
+      {% if r.company %} · {{ r.company }}{% endif %}
+      {% if r.kind_label %}<span class="status-badge">{{ r.kind_label }}</span>{% endif %}
+      {% if r.subject %}<div class="muted">{{ r.subject }}</div>{% endif %}
+      {% if r.due_on %}<div class="mono muted">Due {{ r.due_on }}</div>{% endif %}
+      {% if r.error %}<span class="status-badge bad">{{ r.error }}</span>{% endif %}
+      {% if title == 'Missed window' and queue == 'hr' and r.index is defined %}
+      <form method="post" action="/planner/schedule-again" class="inline-form">
+        <input type="hidden" name="page_token" value="{{ page_token }}">
+        <input type="hidden" name="index" value="{{ r.index }}">
+        <button type="submit" class="secondary small">Schedule again</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{{ section('Due now', due, 'Ready to act — finish a draft, send an approved letter, or write a follow-up.') }}
+{{ section('Too early', too_early, 'Still inside the waiting period — give people time to reply.') }}
+{{ section('Missed window', missed, 'The suggested follow-up window passed — decide whether a polite nudge still makes sense.') }}
+{{ section('Awaiting window', ready_to_arm or [], 'Submitted applications waiting for the automatic follow-up window.') }}
+{{ section('Failed', failed, 'Earlier attempts that need your attention.') }}
+
+{% if queue == 'hr' and hr_planner_enabled %}
+<div class="sheet">
+  <h2>Volume SMTP (master CSV)</h2>
+  <p class="muted">Runs the outreach campaign engine for this stage against <span class="mono">data/processed/</span>. Uses sender credentials saved below (or <span class="mono">SENDER_*</span> env).</p>
+  <form method="post" action="/ops/smtp-creds" class="stack" style="margin-bottom:0.75rem">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <label for="smtp_email">Sender email</label>
+    <input id="smtp_email" name="email" type="email" autocomplete="username" required>
+    <label for="smtp_password">App password</label>
+    <input id="smtp_password" name="password" type="password" autocomplete="current-password" required>
+    <p class="toolbar"><button type="submit" class="secondary">Save SMTP credentials</button></p>
+  </form>
+  <form method="post" action="/planner/run-hr">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <input type="hidden" name="stage" value="{{ stage }}">
+    <label class="checkbox-line"><input type="checkbox" name="dry_run" value="1" checked> Dry-run (no SMTP — preview only)</label>
+    <label for="confirm_send">To send for real, uncheck dry-run and type <span class="mono">SEND</span></label>
+    <input id="confirm_send" name="confirm_send" type="text" autocomplete="off" placeholder="leave blank for dry-run">
+    <p class="toolbar"><button type="submit">Run volume SMTP — {{ stage }} ({{ due|length }} due)</button></p>
+    <p class="fineprint">Dry-run never opens SMTP. Live sends still respect the daily allowance and compliance footer.</p>
+  </form>
+</div>
+{% else %}
+<div class="sheet">
+  <h2>Next steps</h2>
+  <p class="muted">Approve letters, arm the outbox, or switch the queue to the master CSV for volume SMTP.</p>
+  <p>
+    <a class="button" href="/mail">Open Mail</a>
+    <a class="button secondary" href="/tracker">Applications tracker</a>
+    <a class="button secondary" href="/drafts">Drafts</a>
+    <a class="button secondary" href="/planner?queue=hr&stage=INITIAL_SEND">Volume SMTP queue</a>
+  </p>
+  <form method="post" action="/planner/run-academic" style="margin-top:1rem">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <input type="hidden" name="stage" value="{{ stage }}">
+    <button type="submit" class="secondary" {% if not due %}disabled{% endif %}>Review due academic items ({{ due|length }})</button>
+  </form>
+  <form method="post" action="/planner/arm-approved" style="margin-top:0.75rem">
+    <input type="hidden" name="page_token" value="{{ page_token }}">
+    <input type="hidden" name="limit" value="20">
+    <button type="submit" class="secondary">Arm approved drafts into Mail outbox</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

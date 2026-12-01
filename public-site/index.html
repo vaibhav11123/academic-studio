@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Academic Studio — local research outreach</title>
+  <meta name="description" content="Academic Studio helps students research faculty and draft ethical outreach letters on their own computer. Mail stays under your control.">
+  <meta name="theme-color" content="#0f3d2c">
+  <link rel="canonical" href="./">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="shell topbar">
+    <a class="brand" href="./">Academic Studio</a>
+    <nav class="nav" aria-label="Primary">
+      <a href="./install.html">Install</a>
+      <a href="./connect.html">Connect</a>
+      <a href="./privacy.html">Privacy</a>
+      <a href="./terms.html">Terms</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-label="Product introduction">
+      <div class="hero-plane" aria-hidden="true"></div>
+      <div class="hero-inner shell">
+        <div class="hero-copy">
+          <h1>Academic Studio</h1>
+          <p class="lede">Research faculty, draft honest outreach, and send only what you approve — on your machine, under your accounts.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="./install.html">Install free</a>
+          <a class="btn btn-ghost" href="./connect.html">Connect MCP</a>
+        </div>
+        </div>
+        <svg class="hero-art" viewBox="0 0 640 520" role="img" aria-label="Illustration of a research desk with letters and faculty notes">
+          <defs>
+            <linearGradient id="desk" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#d7e5db"/>
+              <stop offset="100%" stop-color="#b7cbbd"/>
+            </linearGradient>
+            <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f7fbf8"/>
+              <stop offset="100%" stop-color="#e4eee7"/>
+            </linearGradient>
+          </defs>
+          <rect x="40" y="70" width="420" height="300" rx="8" fill="url(#desk)" opacity="0.95"/>
+          <rect x="78" y="108" width="250" height="220" rx="4" fill="url(#page)" transform="rotate(-4 203 218)"/>
+          <rect x="150" y="130" width="250" height="220" rx="4" fill="#f4f8f5" transform="rotate(3 275 240)"/>
+          <path d="M175 175h180M175 205h150M175 235h165M175 265h120" stroke="#1f6b4a" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+          <circle cx="470" cy="180" r="72" fill="#c46b3a" opacity="0.85"/>
+          <path d="M442 180h56M470 152v56" stroke="#f4f8f5" stroke-width="8" stroke-linecap="round"/>
+          <rect x="390" y="280" width="170" height="110" rx="6" fill="#0f3d2c"/>
+          <text x="410" y="330" fill="#e8efe9" font-family="IBM Plex Mono, monospace" font-size="18">draft → approve</text>
+          <text x="410" y="358" fill="#b7cbbd" font-family="IBM Plex Mono, monospace" font-size="14">then send</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="shell section" id="how">
+      <h2>One job: careful academic outreach</h2>
+      <p class="support">Academic Studio is desktop software for students preparing faculty outreach. It keeps drafts local, asks for an explicit approve step, and never sends marketing blasts for you.</p>
+      <div class="split">
+        <ul class="feature-list">
+          <li>
+            <strong>Local workspace</strong>
+            <p>Profiles, drafts, and send history live in a folder you choose on your computer.</p>
+          </li>
+          <li>
+            <strong>Human approval</strong>
+            <p>Letters stay drafts until you review them. Optional AI polish does not auto-send.</p>
+          </li>
+          <li>
+            <strong>Your mailbox</strong>
+            <p>Connect Gmail with Google sign-in (send permission only), use an app password, or download a <span class="mono">.eml</span> and send elsewhere.</p>
+          </li>
+        </ul>
+        <div class="panel">
+          <p><strong>Google sign-in for Gmail</strong></p>
+          <p>When you choose Connect Gmail, Academic Studio requests the <span class="mono">gmail.send</span> scope so it can send messages you already approved. Tokens stay on your device. You can disconnect anytime in the app.</p>
+          <p>Full details: <a href="./privacy.html">Privacy policy</a> · <a href="./terms.html">Terms of use</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell section" id="privacy-promise">
+      <h2>Privacy promise</h2>
+      <p class="support">We do not run a cloud mailbox for you. OAuth tokens and draft text are stored locally. We do not sell personal data. Questions: <a href="mailto:vaibhavsinghiitd28@gmail.com">vaibhavsinghiitd28@gmail.com</a>.</p>
+    </section>
+  </main>
+
+  <footer class="shell site-foot">
+    <nav aria-label="Footer">
+      <a href="./">Home</a>
+      <a href="./privacy.html">Privacy</a>
+      <a href="./terms.html">Terms</a>
+      <a href="mailto:vaibhavsinghiitd28@gmail.com">Support</a>
+    </nav>
+    <p>© <span id="y"></span> Academic Studio. Operated by Vaibhav Singh. Local-first research outreach software.</p>
+  </footer>
+  <script>
+    document.getElementById("y").textContent = String(new Date().getFullYear());
+  </script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+{
+  "wins": 10,
+  "results": [
+    {
+      "id": 1,
+      "win": true,
+      "subject": "Contribution inquiry \u2014 Scheduling experts for efficient transformer inference",
+      "cites_lab": true,
+      "specific": true,
+      "strategy": "technical_contribution"
+    },
+    {
+      "id": 2,
+      "win": true,
+      "subject": "Contribution inquiry \u2014 GPU virtual memory for research clusters",
+      "cites_lab": true,
+      "specific": true,
+      "strategy": "technical_contribution"
+    },
+    {
+      "id": 4,
+      "win": true,
+      "subject": "Contribution inquiry \u2014 Optimizing DSL compilers with LLVM passes",
+      "cites_lab": true,
+      "specific": true,
+      "strategy": "technical_contribution"
+    },
+    {
+      "id": 6,
+      "win": true,
+      "subject": "Contribution inquiry \u2014 Dense retrieval for scholarly search",
+      "cites_lab": true,
+      "specific": true,
+      "strategy": "technical_contribution"
+    },
+    {
+      "id": 7,
+      "win": true,
+      "subject": "Contribution inquiry \u2014 Programmable NIC pipelines with eBPF",
+      "cites_lab": true,
+      "specific": true,
+      "strategy": "technical_contribution"
+    },
+    {
+      "id": 9,
+      "win": true,
+      "subject": "Contribution inquiry \u2014 Geo-replication with Raft variants",
+      "cites_lab": true,
+      "specific": true,
+      "strategy": "technical_contribution"
+    },
+    {
+      "id": 10,
+      "win": true,
+      "subject": "Contribution inquiry \u2014 Speculative decoding for large language models",
+      "cites_lab": true,
+      "specific": true,
+      "strategy": "technical_contribution"
+    },
+    {
+      "id": 12,
+      "win": true,
+      "subject": "Contribution inquiry \u2014 Type inference for dynamic languages",
+      "cites_lab": true,
+      "specific": true,
+      "strategy": "technical_contribution"
+    },
+    {
+      "id": 13,
+      "win": true,
+      "subject": "Contribution inquiry \u2014 Skew-aware shuffle in distributed dataflows",
+      "cites_lab": true,
+      "specific": true,
+      "strategy": "technical_contribution"
+    },
+    {
+      "id": 15,
+      "win": true,
+      "subject": "Contribution inquiry \u2014 Vision transformers for radiology triage",
+      "cites_lab": true,
+      "specific": true,
+      "strategy": "technical_contribution"
+    }
+  ]
+}

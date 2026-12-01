@@ -1,0 +1,15 @@
+{
+  "status": 429,
+  "headers": {
+    "Content-Type": "application/json",
+    "Retry-After": "2"
+  },
+  "body": {
+    "error": {
+      "message": "Rate limit exceeded",
+      "code": 429
+    }
+  },
+  "url": "https://openrouter.ai/api/v1/chat/completions",
+  "elapsed_ms": 40
+}

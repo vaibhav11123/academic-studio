@@ -1,0 +1,27 @@
+{
+  "name": "io.github.vaibhav11123/academic-studio",
+  "description": "Academic Studio MCP \u2014 local research outreach tools (discover, draft, approve; never auto-send).",
+  "repository": {
+    "url": "https://github.com/vaibhav11123/academic-studio",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registry_name": "pypi",
+      "name": "academic-studio",
+      "version": "0.1.0",
+      "package_arguments": [
+        {
+          "type": "positional",
+          "value": "-m"
+        },
+        {
+          "type": "positional",
+          "value": "studio.ai.mcp_server"
+        }
+      ],
+      "runtime": "python"
+    }
+  ]
+}

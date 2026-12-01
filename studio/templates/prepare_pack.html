@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Prepare pack — Academic Studio{% endblock %}
+{% block content %}
+<p class="hero-kicker">Prepare</p>
+<h1>Prepare pack{% if researcher_name %} — {{ researcher_name }}{% endif %}</h1>
+<p class="lede">Contribution ideas, lookalikes, interview talking points, and a proposal outline grounded in local evidence — not a cold-email template. Grant records and publications are not confirmation of student openings. Next: write the letter, then plan sends in Campaign.</p>
+<p class="hero-actions">
+  {% if opportunity_id %}<a class="button" href="/draft/{{ opportunity_id }}">Write letter</a>{% endif %}
+  <a class="button secondary" href="/drafts">All drafts</a>
+  <a class="button secondary" href="/planner">Campaign</a>
+  <a class="button secondary" href="/ai">Polish with AI</a>
+  <a class="button secondary" href="/shortlist">Opportunities</a>
+</p>
+
+{% if pack.interview and not pack.interview.ok %}
+<p class="muted">{{ pack.interview.message or 'Researcher not found.' }}</p>
+{% else %}
+
+<div class="sheet">
+  <h2>Reading roadmap</h2>
+  {% if pack.roadmap %}
+  {% set stages = ['start', 'core', 'deeper'] %}
+  {% for stage in stages %}
+  {% set stage_works = pack.roadmap | selectattr('stage', 'equalto', stage) | list %}
+  {% if stage_works %}
+  <h3>{{ stage|capitalize }}</h3>
+  <ul class="list">
+    {% for w in stage_works %}
+    <li>
+      {% if w.url %}<a href="{{ w.url }}">{{ w.title }}</a>{% else %}{{ w.title }}{% endif %}
+      {% if w.year %} ({{ w.year }}){% endif %}
+      {% if w.author %}<span class="muted"> — {{ w.author }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% endfor %}
+  {% else %}
+  <p class="muted">No local works matched yet. Try a landscape search or refresh research data with consent.</p>
+  {% endif %}
+</div>
+
+<div class="sheet">
+  <h2>Interview talking points</h2>
+  {% if pack.interview and pack.interview.talking_points %}
+  <ul class="list">
+    {% for tp in pack.interview.talking_points %}
+    <li>
+      <strong>{% if tp.url %}<a href="{{ tp.url }}">{{ tp.title }}</a>{% else %}{{ tp.title }}{% endif %}</strong>
+      {% if tp.year %} ({{ tp.year }}){% endif %}
+      {% if tp.venue %}<span class="muted"> · {{ tp.venue }}</span>{% endif %}
+      {% if tp.snippet %}<p class="muted">{{ tp.snippet }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No publication talking points yet.</p>
+  {% endif %}
+  {% if pack.interview and pack.interview.funding_signals %}
+  <h3>Funding signals</h3>
+  <ul class="list">
+    {% for a in pack.interview.funding_signals %}
+    <li>
+      {% if a.url %}<a href="{{ a.url }}">{{ a.title }}</a>{% else %}{{ a.title }}{% endif %}
+      {% if a.funder %}<span class="muted"> — {{ a.funder }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if pack.interview and pack.interview.alignment_why %}
+  <h3>Why this fit</h3>
+  <ul class="list">
+    {% for w in pack.interview.alignment_why %}
+    <li>{{ w }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if pack.interview and pack.interview.prep_gaps %}
+  <h3>Preparation gaps</h3>
+  <p class="muted">Topics to investigate before you write or meet — not invented openings.</p>
+  <ul class="list">
+    {% for g in pack.interview.prep_gaps %}
+    <li>{% if g is mapping %}{{ g.missing or g.gap or g }}{% else %}{{ g }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+
+{% if pack.contributions %}
+<div class="sheet">
+  <h2>Contribution intelligence</h2>
+  <p class="muted">{{ pack.contributions.guardrail or 'Inquiry-level ideas only — grounded in your confirmed experience.' }}</p>
+  {% if pack.contributions.contributions %}
+  <ul class="list">
+    {% for c in pack.contributions.contributions %}
+    <li>
+      <strong>{{ c.verb|capitalize }}</strong> · {{ c.statement }}
+      {% if c.paper_url %}<p class="muted"><a href="{{ c.paper_url }}">{{ c.paper_title }}</a>{% if c.paper_year %} ({{ c.paper_year }}){% endif %}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">{{ pack.contributions.message or 'No contribution options yet.' }}</p>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="sheet">
+  <h2>Proposal outline</h2>
+  {% if pack.proposal and pack.proposal.ok %}
+  <p><strong>{{ pack.proposal.title }}</strong></p>
+  {% for sec in pack.proposal.sections %}
+  <h3>{{ sec.heading }}</h3>
+  <ul class="list">
+    {% for b in sec.bullets %}
+    <li>{{ b }}</li>
+    {% endfor %}
+  </ul>
+  <p class="fineprint muted">Grounding: {{ sec.grounding }}</p>
+  {% endfor %}
+  {% else %}
+  <p class="muted">{{ (pack.proposal and pack.proposal.message) or 'Outline unavailable.' }}</p>
+  {% endif %}
+</div>
+
+{% if pack.lookalikes and pack.lookalikes.matches %}
+<div class="sheet">
+  <h2>Similar researchers</h2>
+  <p class="muted">{{ pack.lookalikes.note or 'Local library + research edges — not openings.' }}</p>
+  <ul class="list">
+    {% for m in pack.lookalikes.matches %}
+    <li>
+      {% if m.opportunity_id %}<a href="/opportunity/{{ m.opportunity_id }}">{{ m.display_name }}</a>{% else %}{{ m.display_name }}{% endif %}
+      {% if m.institution %}<span class="muted"> · {{ m.institution }}</span>{% endif %}
+      <span class="muted"> · {{ m.why }}</span>
+      {% if researcher_id %}<a class="button secondary" href="/prepare/{{ m.researcher_id }}">Prepare</a>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if pack.strategies %}
+<div class="sheet">
+  <h2>Communication strategies</h2>
+  <p class="muted">There is no universal template. The letter composer picks one from evidence; you can override intent on the draft screen.</p>
+  <ul class="list">
+    {% for s in pack.strategies %}
+    <li><strong>{{ s.label }}</strong> — {{ s.when }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if pack.followup_plan %}
+<div class="sheet">
+  <h2>Follow-up plan</h2>
+  <p class="muted">Every follow-up must add value. Timing is a suggestion — replies and declines suspend the sequence.</p>
+  <ul class="list">
+    {% for f in pack.followup_plan %}
+    <li><strong>{{ f.label }}</strong> — {{ f.provides }}{% if f.default_day %} · ~day {{ f.default_day }}{% endif %}{% if f.note %}<span class="muted"> · {{ f.note }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<p class="fineprint">{{ (pack.interview and pack.interview.vacancy_disclaimer) or (pack.proposal and pack.proposal.vacancy_disclaimer) or 'Grant records and publications are not confirmation of student openings.' }}</p>
+{% endif %}
+
+<p class="toolbar">
+  {% if researcher_id %}
+  <a class="button secondary" href="/research?q={{ researcher_name|urlencode }}">Back to research</a>
+  {% endif %}
+  <a class="button secondary" href="/directory">Discover</a>
+  <a class="button secondary" href="/shortlist">Opportunities</a>
+</p>
+{% endblock %}

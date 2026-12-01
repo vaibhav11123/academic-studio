@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "academic-studio"
+version = "0.1.0"
+description = "Free open-source academic intelligence (CLI + MCP + scrapers + campaign). Global Faculty Intelligence catalog sold separately."
+readme = "studio/oss_rc/README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+authors = [{ name = "Academic Studio contributors" }]
+keywords = ["academic", "mcp", "cli", "research", "outreach"]
+dependencies = [
+  "fastapi>=0.110.0",
+  "uvicorn>=0.27.0",
+  "jinja2>=3.1.0",
+  "python-multipart>=0.0.9",
+  "httpx>=0.27.0",
+  "requests>=2.28.0",
+  "pydantic>=2.0.0",
+  "mcp>=1.28,<2",
+  "typer>=0.12.0",
+  "rich>=13.0.0",
+  "beautifulsoup4>=4.11.0",
+  "numpy>=1.23.0",
+  "pandas>=1.5.0",
+  "openpyxl>=3.1.0",
+  "cryptography>=42.0.0",
+  "python-dotenv>=1.0.0",
+  "PyYAML>=6.0",
+  "sqlcipher3>=0.6.2",
+  "pypdf>=4.0.0",
+  "python-docx>=1.1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0.0", "vcrpy>=6.0.0", "pytest-recording>=0.13.0"]
+embeddings = ["fastembed>=0.4.0"]
+mail = ["aiosmtpd>=1.4.0"]
+pdf = ["pdfplumber>=0.9.0"]
+linkedin = ["staffspy[browser]>=0.2.25"]
+
+[project.scripts]
+astudio = "studio.cli.main:app"
+
+[tool.setuptools.packages.find]
+include = ["studio*", "outreach*", "scraper_bridge*"]
+
+[tool.setuptools.package-data]
+studio = ["templates/*", "templates/**/*", "static/*", "static/**/*", "data/*"]
+outreach = ["*.txt", "*.example"]

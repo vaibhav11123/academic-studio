@@ -1,0 +1,50 @@
+{% if show_journey and journey_steps %}
+<nav class="product-journey" aria-label="Product journey">
+  <ol class="product-journey-list">
+    {% for step in journey_steps %}
+    <li class="{% if journey_current == step.id %}is-current{% endif %}{% if journey_current in ['workspace','profile'] and loop.first %} is-hint{% endif %}">
+      <a href="{{ step.href }}" {% if journey_current == step.id %}aria-current="step"{% endif %} title="{{ step.detail }}">
+        <span class="pj-index">{{ loop.index }}</span>
+        <span class="pj-label">{{ step.label }}</span>
+      </a>
+    </li>
+    {% if not loop.last %}<li class="pj-sep" aria-hidden="true">→</li>{% endif %}
+    {% endfor %}
+  </ol>
+  <p class="product-journey-meta">
+    {% if journey_current == 'workspace' %}
+    Workspace checklist · continue the loop:
+    {% elif journey_current == 'profile' %}
+    Profile feeds Opportunities · then continue:
+    {% elif journey_prev and journey_next %}
+    <a href="{{ journey_prev.href }}">← {{ journey_prev.label }}</a>
+    <span class="muted">·</span>
+    <a href="{{ journey_next.href }}">Next: {{ journey_next.label }} →</a>
+    {% elif journey_next %}
+    <a href="{{ journey_next.href }}">Next: {{ journey_next.label }} →</a>
+    {% elif journey_prev %}
+    <a href="{{ journey_prev.href }}">← Back to {{ journey_prev.label }}</a>
+    <span class="muted">·</span>
+    <a href="/drafts">Prepare</a>
+    <span class="muted">·</span>
+    <a href="/planner">Campaign</a>
+    {% endif %}
+    {% if journey_current == 'ai' %}
+    <span class="muted">·</span>
+    Evidence-bound rewrite only ·
+    <a href="/drafts">open a draft</a>
+    {% elif journey_current in ['prepare', 'campaign', 'mail', 'opportunities'] %}
+    <span class="muted">·</span>
+    {% if ai_integral and ai_integral.connected %}
+    AI: {{ ai_integral.label }} · <a href="/ai">manage</a>
+    {% else %}
+    <a href="/ai">Connect AI</a> (optional polish)
+    {% endif %}
+    {% endif %}
+    {% if journey_current in ['collect', 'discover'] %}
+    <span class="muted">·</span>
+    <a href="/profile">Profile</a>
+    {% endif %}
+  </p>
+</nav>
+{% endif %}
