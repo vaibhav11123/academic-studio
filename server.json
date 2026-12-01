@@ -12,7 +12,7 @@
     {
       "registryType": "mcpb",
       "identifier": "https://github.com/vaibhav11123/academic-studio/releases/download/v0.1.0/AcademicStudio.mcpb",
-      "fileSha256": "18ef96df71c126fa33694ba60b8868035571d0b31b1abfab6bd75598b15cd21e",
+      "fileSha256": "8b67cffc8800b0fabe96603df7da95c27d6729fe1c99566411c1f4ee885519be",
       "transport": {
         "type": "stdio"
       }
