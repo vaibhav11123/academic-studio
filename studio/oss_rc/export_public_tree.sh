@@ -76,7 +76,11 @@ DENY_GLOBS = [
     "**/*.sqlite",
     "**/*.sqlite3",
     "**/*embedding*.npy",
+    "**/*embed*.npz",
     "**/faculty_fts*",
+    "**/*.asdb",
+    "**/*.aspkg",
+    "**/live_capture/**",
 ]
 
 SKIP_DIR_NAMES = {

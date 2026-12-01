@@ -38,6 +38,8 @@ FORBIDDEN_NAME_SUBSTRINGS = (
     "final_verified_leads",
     "summer-2027-research-data",
     "global_faculty_intelligence",
+    "faculty_fts",
+    "wrapped_dek",
 )
 
 FORBIDDEN_PATH_SUBSTRINGS = (
@@ -174,6 +176,12 @@ def _forbidden_path(rel: str, name: str) -> str | None:
         return f"{rel} (forbidden contact PDF)"
     if name_low.endswith(".zip") and "summer-2027" in name_low:
         return f"{rel} (forbidden commercial pack)"
+    if name_low.endswith((".npy", ".npz", ".bin")) and any(
+        k in low for k in ("embed", "vector", "faiss", "hnsw")
+    ):
+        return f"{rel} (forbidden embedding / vector index)"
+    if name_low.endswith((".asdb", ".aspkg")) and "sample" not in name_low and "fixture" not in low:
+        return f"{rel} (forbidden catalog package)"
     return None
 
 

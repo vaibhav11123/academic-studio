@@ -16,7 +16,7 @@ This document separates **perpetual licence** from **updates**, **support**, and
 - Dataset corrections for the purchased version may be offered.
 - Software updates for the purchased major version may be offered for a **documented window** set before commercial launch.
 - Perpetual licence does **not** automatically include every future major version or indefinite catalog refreshes.
-- Exact update duration is a commercial decision still to be finalized (provisional prices $14.99 / $39.99 do not yet encode an update SLA).
+- Exact update duration for purchased Global Faculty Intelligence packs is a commercial decision still to be finalized (software updates ship under Apache 2.0; data-pack SLAs are separate).
 
 ## Support (not indefinite by default)
 

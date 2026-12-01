@@ -12,7 +12,31 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: pip install -e ".[dev]"
-      # prod_qual + live_audit_automation stay in the private operator monorepo.
+      - run: pip install build
+      # prod_qual stays in the private operator monorepo.
       - run: pytest -q studio/tests -k "not prod_qual and not live_audit_automation"
       - run: python -m studio.packaging_scan .
-      - run: astudio doctor --json || python -m studio.cli doctor --json
+      - name: CLI doctor + real discover task
+        run: |
+          astudio doctor --json
+          astudio discover "scientific ML" --json
+      - name: MCP tool smoke (shared services)
+        run: |
+          python - <<'PY'
+          from studio.cli.connect_clients import verify_mcp_tools
+          r = verify_mcp_tools()
+          assert r["ok"], r
+          print("mcp_ok", r["tool_count"], r["discover_n"])
+          PY
+      - name: Build sdist/wheel + scan artifacts
+        run: bash packaging/build_dist.sh
+      - name: Build MCP bundle artifact
+        run: bash packaging/build_mcpb.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-artifacts
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/*.mcpb
+            dist/SHA256SUMS.txt

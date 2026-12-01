@@ -1,13 +1,13 @@
 # Dataset packaging & licensing
 
-Two customer products. Licence is included in the purchase price — never a separate activation fee or protected-tier upsell.
+Academic Studio software is **free** (Apache 2.0). Global Faculty Intelligence is the separately licensed commercial data product. Licence for purchased data packs is included in that purchase — never a separate activation fee.
 
-| SKU | Price (provisional) | Delivery |
+| SKU | Price | Delivery |
 | --- | --- | --- |
-| `standard_dataset` — **Global Faculty Intelligence** | $14.99 | Private Google Sheets (primary) + fingerprinted Excel/CSV/JSON/SQLite — independent of Studio AI |
-| `academic_studio` — **Academic Studio** | $39.99 | Complete software + encrypted catalog, two authorized devices, device-bound `.aslic` |
+| `standard_dataset` — **Global Faculty Intelligence** | Commercial (see offer) | Private Google Sheets (primary) + fingerprinted Excel/CSV/JSON/SQLite — independent of Studio AI |
+| `academic_studio` — **Academic Studio** | Free | Open-source workstation; optional purchased GFI packs activate into Studio |
 
-`protected_dataset` remains an **internal packaging alias** for Studio encrypted catalogs (not sold separately).
+`protected_dataset` remains an **internal packaging alias** for encrypted catalog delivery (not a software fee).
 
 ## What this does
 

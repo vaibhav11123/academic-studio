@@ -1,8 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://vaibhav11123.github.io/academic-studio/</loc></url>
-  <url><loc>https://vaibhav11123.github.io/academic-studio/install.html</loc></url>
-  <url><loc>https://vaibhav11123.github.io/academic-studio/connect.html</loc></url>
+  <url><loc>https://vaibhav11123.github.io/academic-studio/install/</loc></url>
+  <url><loc>https://vaibhav11123.github.io/academic-studio/connect/</loc></url>
+  <url><loc>https://vaibhav11123.github.io/academic-studio/connect/claude/</loc></url>
+  <url><loc>https://vaibhav11123.github.io/academic-studio/connect/cursor/</loc></url>
+  <url><loc>https://vaibhav11123.github.io/academic-studio/connect/instinct/</loc></url>
+  <url><loc>https://vaibhav11123.github.io/academic-studio/connect/chatgpt/</loc></url>
+  <url><loc>https://vaibhav11123.github.io/academic-studio/cli/</loc></url>
+  <url><loc>https://vaibhav11123.github.io/academic-studio/mcp/</loc></url>
+  <url><loc>https://vaibhav11123.github.io/academic-studio/dataset/</loc></url>
+  <url><loc>https://vaibhav11123.github.io/academic-studio/dataset/preview/</loc></url>
+  <url><loc>https://vaibhav11123.github.io/academic-studio/docs/</loc></url>
+  <url><loc>https://vaibhav11123.github.io/academic-studio/docs/instinct-feasibility/</loc></url>
+  <url><loc>https://vaibhav11123.github.io/academic-studio/benchmarks/</loc></url>
+  <url><loc>https://vaibhav11123.github.io/academic-studio/security/</loc></url>
+  <url><loc>https://vaibhav11123.github.io/academic-studio/changelog/</loc></url>
   <url><loc>https://vaibhav11123.github.io/academic-studio/privacy.html</loc></url>
   <url><loc>https://vaibhav11123.github.io/academic-studio/terms.html</loc></url>
 </urlset>
