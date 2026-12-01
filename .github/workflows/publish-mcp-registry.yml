@@ -22,27 +22,30 @@ jobs:
           pip install -r requirements.txt
           pip install -e .
           bash packaging/build_mcpb.sh
-          SHA=$(openssl dgst -sha256 dist/AcademicStudio.mcpb | awk '{print $2}')
-          echo "MCPB_SHA=$SHA" >> "$GITHUB_ENV"
-          python3 - <<PY
-          import json, os, pathlib
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, urllib.request
+          mcpb = pathlib.Path("dist/AcademicStudio.mcpb")
+          sha = hashlib.sha256(mcpb.read_bytes()).hexdigest()
+          tag = os.environ.get("GITHUB_REF_NAME") or "v0.1.0"
+          repo = os.environ["GITHUB_REPOSITORY"]
           p = pathlib.Path("server.json")
           data = json.loads(p.read_text(encoding="utf-8"))
           for pkg in data.get("packages", []):
               if pkg.get("registryType") == "mcpb":
-                  pkg["fileSha256"] = os.environ["MCPB_SHA"]
-                  tag = os.environ.get("GITHUB_REF_NAME") or "v0.1.0"
-                  pkg["identifier"] = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{tag}/AcademicStudio.mcpb"
+                  pkg["fileSha256"] = sha
+                  pkg["identifier"] = (
+                      f"https://github.com/{repo}/releases/download/{tag}/AcademicStudio.mcpb"
+                  )
           # Drop PyPI entry until the package exists on pypi.org (ownership check fails otherwise).
-          import urllib.request
           try:
               urllib.request.urlopen("https://pypi.org/pypi/academic-studio/json", timeout=10)
               keep_pypi = True
           except Exception:
               keep_pypi = False
           if not keep_pypi:
-              data["packages"] = [p for p in data["packages"] if p.get("registryType") != "pypi"]
+              data["packages"] = [x for x in data["packages"] if x.get("registryType") != "pypi"]
           p.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+          print(f"MCPB_SHA={sha}")
           print(p.read_text(encoding="utf-8"))
           PY
       - name: Create / update GitHub Release with MCPB
