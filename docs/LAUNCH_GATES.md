@@ -8,7 +8,7 @@
 | 4 | CLI performs real academic tasks | CI: `astudio discover` + doctor |
 | 5 | Local MCP passes real-client testing | CI: `verify_mcp_tools`; client E2E still manual |
 | 6 | One-step connection paths qualified | Cursor/Claude/VS Code helpers present; Instinct experimental |
-| 7 | PyPI package built and independently tested | Wheel/sdist built in CI — **PyPI upload still blocked** (Trusted Publisher / token) |
+| 7 | PyPI package built and independently tested | Wheel/sdist built+attached on tags; upload gated by `ENABLE_PYPI_PUBLISH` + Trusted Publisher (`docs/PYPI_PUBLISH.md`) |
 | 8 | MCP Bundle built and independently tested | `AcademicStudio.mcpb` on GitHub Release `v0.1.0` |
 | 9 | MCP Registry metadata prepared | **Published** `io.github.vaibhav11123/academic-studio@0.1.0` (mcpb) |
 | 10 | Instinct feasibility verdict documented | `/docs/instinct-feasibility/` — not LIVE |

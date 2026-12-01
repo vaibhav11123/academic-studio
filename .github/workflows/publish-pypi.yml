@@ -1,4 +1,7 @@
 name: publish-pypi
+# Industry-standard split: always build+attach on tags; publish only when enabled.
+# Trusted Publishing (OIDC) requires a matching pending/active publisher on PyPI
+# for workflow publish-pypi.yml and environment name "pypi". See docs/PYPI_PUBLISH.md.
 on:
   push:
     tags:
@@ -8,20 +11,17 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Type publish to upload to PyPI'
+        description: "Type publish to upload to PyPI"
         required: true
         type: string
-permissions:
-  contents: read
-  id-token: write
 concurrency:
   group: publish-pypi
   cancel-in-progress: false
 jobs:
-  publish:
-    if: github.event_name != 'workflow_dispatch' || github.event.inputs.confirm == 'publish'
+  build:
     runs-on: ubuntu-latest
-    # No GitHub Environment — leave PyPI Trusted Publisher "Environment name" blank.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,8 +29,64 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt build
       - run: pip install -e ".[dev]"
-      - run: bash packaging/build_dist.sh
+      - name: Build sdist and wheel
+        run: bash packaging/build_dist.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-dist
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/SHA256SUMS.txt
+      - name: Attach distributions to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          shopt -s nullglob
+          files=(dist/*.whl dist/*.tar.gz)
+          if ((${#files[@]} == 0)); then
+            echo "No distribution files to attach" >&2
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --clobber
+          else
+            gh release create "$TAG" "${files[@]}" \
+              --title "Academic Studio ${TAG}" \
+              --notes "Python distributions for ${TAG}. PyPI upload runs only when ENABLE_PYPI_PUBLISH=true or via workflow_dispatch."
+          fi
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    # Fail-closed for accidental tag publishes: require explicit enablement or dispatch.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.confirm == 'publish')
+      || (github.event_name != 'workflow_dispatch' && vars.ENABLE_PYPI_PUBLISH == 'true')
+    environment:
+      name: pypi
+      url: https://pypi.org/project/academic-studio/
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-dist
+          path: dist
+      - name: Publish to PyPI (API token)
+        if: ${{ secrets.PYPI_API_TOKEN != '' }}
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          skip-existing: true
+          verbose: true
       - name: Publish to PyPI (Trusted Publishing / OIDC)
+        if: ${{ secrets.PYPI_API_TOKEN == '' }}
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist
