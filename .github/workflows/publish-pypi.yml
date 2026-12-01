@@ -21,8 +21,7 @@ jobs:
   publish:
     if: github.event_name != 'workflow_dispatch' || github.event.inputs.confirm == 'publish'
     runs-on: ubuntu-latest
-    # Match PyPI Trusted Publisher "Environment name" if you set one (often blank or pypi).
-    environment: pypi
+    # No GitHub Environment — leave PyPI Trusted Publisher "Environment name" blank.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,11 +30,9 @@ jobs:
       - run: pip install -r requirements.txt build
       - run: pip install -e ".[dev]"
       - run: bash packaging/build_dist.sh
-      - name: Publish to PyPI
+      - name: Publish to PyPI (Trusted Publishing / OIDC)
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist
           skip-existing: true
           verbose: true
-          # Uses Trusted Publishing (OIDC) when no password; falls back if secret exists.
-          password: ${{ secrets.PYPI_API_TOKEN }}
