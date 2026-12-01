@@ -38,7 +38,7 @@
 
       <h2>1. Who we are</h2>
       <p>
-        Academic Studio is research-outreach software distributed for students preparing faculty contact.
+        Academic Studio is research-outreach software distributed for students preparing faculty contact. Operated by Vaibhav Singh.
         Privacy questions: <a href="mailto:vaibhavsinghiitd28@gmail.com">vaibhavsinghiitd28@gmail.com</a>.
       </p>
 
@@ -62,6 +62,7 @@
       </p>
       <ul>
         <li><strong>Scope requested for sending:</strong> <span class="mono">https://www.googleapis.com/auth/gmail.send</span> — permission to send email as you.</li>
+        <li><strong>Basic profile scopes:</strong> <span class="mono">openid</span>, <span class="mono">email</span> and <span class="mono">profile</span> — we also request your basic Google profile and email address so the app can show which Google account is connected. We use them for nothing else.</li>
         <li><strong>What we do with it:</strong> send only messages you explicitly approve in Academic Studio.</li>
         <li><strong>What we do not do:</strong> we do not request full mailbox read access for the default send connection; we do not sell Google user data; we do not use Gmail content for advertising.</li>
         <li><strong>Where tokens live:</strong> access and refresh tokens are stored on your device in the app’s local secrets store, not in our source repository and not on a public website.</li>
@@ -138,7 +139,7 @@
       <a href="./terms.html">Terms</a>
       <a href="mailto:vaibhavsinghiitd28@gmail.com">Support</a>
     </nav>
-    <p>© <span id="y"></span> Academic Studio. Operated by Vaibhav Singh.</p>
+    <p>© <span id="y"></span> Academic Studio.</p>
   </footer>
   <script>
     document.getElementById("y").textContent = String(new Date().getFullYear());
