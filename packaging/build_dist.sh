@@ -11,5 +11,6 @@ rm -rf dist build *.egg-info
 "$PY" -m studio.packaging_scan dist
 echo "Artifacts:"
 ls -la dist
-sha256sum dist/* > dist/SHA256SUMS.txt
+# Hash packages only (never SHA256SUMS.txt itself or other non-distributions).
+sha256sum dist/*.whl dist/*.tar.gz > dist/SHA256SUMS.txt
 cat dist/SHA256SUMS.txt

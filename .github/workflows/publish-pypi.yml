@@ -31,12 +31,19 @@ jobs:
       - run: pip install -e ".[dev]"
       - name: Build sdist and wheel
         run: bash packaging/build_dist.sh
+      # Only wheel/sdist in python-dist — SHA256SUMS.txt is not a distribution and
+      # makes pypa/gh-action-pypi-publish fail with InvalidDistribution.
       - uses: actions/upload-artifact@v4
         with:
           name: python-dist
           path: |
             dist/*.whl
             dist/*.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-dist-checksums
+          path: dist/SHA256SUMS.txt
+          if-no-files-found: ignore
       - name: Attach distributions to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         env:
@@ -79,6 +86,11 @@ jobs:
         with:
           name: python-dist
           path: dist
+      - name: Keep only package distributions
+        run: |
+          set -euo pipefail
+          find dist -type f ! -name '*.whl' ! -name '*.tar.gz' -print -delete
+          ls -la dist
       - name: Publish to PyPI (API token)
         if: env.PYPI_API_TOKEN != ''
         uses: pypa/gh-action-pypi-publish@release/v1
