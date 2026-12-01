@@ -85,14 +85,6 @@ The CLI, the web app and the MCP server call one shared core. Profile, researche
 - Terms: https://vaibhav11123.github.io/academic-studio/terms.html
 - Security issues: see [SECURITY.md](SECURITY.md).
 
-## Faculty dataset for students abroad (optional)
-
-The software is free. If you would rather not build your own list, there is an optional curated **Global Faculty Intelligence** catalog of researchers who are open to students, ready to import into Studio.
-
-- Price: **[PRICE]**
-- Get it: **[FORM LINK]**
-- The fee is for the data, not the software. Studio works fully with your own list or the public sources.
-
 ## Current limits
 
 - Not on PyPI yet. Install from a git checkout.
