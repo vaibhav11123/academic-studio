@@ -36,7 +36,17 @@ Nothing is sent without your approval. No invented publications, no promised ope
 
 ## Quickstart
 
-Python 3.11 or newer. Prefer a git checkout until the first PyPI upload lands ([docs/PYPI_PUBLISH.md](docs/PYPI_PUBLISH.md)).
+Python 3.11 or newer.
+
+```bash
+pip install academic-studio
+astudio doctor          # checks your install
+python -m studio        # opens the app at http://127.0.0.1:8765
+```
+
+With uv: `uv tool install academic-studio`, then run `astudio` (the command is `astudio`, so `uvx --from academic-studio astudio doctor` also works).
+
+To work from source instead:
 
 ```bash
 git clone https://github.com/vaibhav11123/academic-studio.git
@@ -45,12 +55,7 @@ python3.11 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 pip install -e .
-
-astudio doctor          # checks your install
-python -m studio        # opens the app at http://127.0.0.1:8765
 ```
-
-After PyPI is live: `uvx academic-studio` or `uv tool install academic-studio`.
 
 A few sample researchers are bundled so you can try the whole flow before adding real data.
 
@@ -90,7 +95,7 @@ The CLI, the web app and the MCP server call one shared core. Profile, researche
 
 ## Current limits
 
-- PyPI upload is owner-gated (Trusted Publisher pending; see [docs/PYPI_PUBLISH.md](docs/PYPI_PUBLISH.md)). Install from git until the first upload.
+- Version 0.1.0 is the first release. Expect rough edges.
 - The bundled practice set is small (3 fictional researchers). Import a CSV or Excel file for more.
 - The letter template is a starting point. Edit it before you approve.
 - Live research enrichment uses public sources and may be sparse for some fields.
